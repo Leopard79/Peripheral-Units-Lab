@@ -64,10 +64,10 @@ def apply_mode(new_mode, source):
 
 
 def handle_voice_commands(event):
-    vs.on_voice_message_received(event)
     new_mode = VOICE_CMD_TO_MODE.get(event["cmd_id"])
     if new_mode:
         apply_mode(new_mode, "VOICE")
+    vs.on_voice_message_received(event)
 
 
 def poll_phone_command():
