@@ -1,85 +1,102 @@
+// main.cpp: اختبار مؤقت لمكتبة Comms (يُستبدل لاحقاً بالـ main الحقيقي)
 #include <Arduino.h>
-#include "Tracking.h"
-#include "Stabilizer.h"
-#include "Sender.h"
-#include "Receiver.h"
+#include "Comms.h"
 
-// =========================================================
-// اختر دور هذه اللوحة قبل الرفع:
-// true  = ESP32 المرسل (متصل باللابتوب + محركات السيرفو)
-// false = ESP32 المستقبل (شاشة إنذار الفرقة)
-// =========================================================
-#define IS_SENDER true
+#ifndef SOLDIER_ID
+#error "عرّف SOLDIER_ID بـ platformio.ini:  build_flags = -D SOLDIER_ID=1"
+#endif
 
-#if IS_SENDER
-#define PAN_PIN  15
-#define TILT_PIN 2
+Comms comms;
+unsigned long lastReport = 0;
+const unsigned long REPORT_MS = 10000;   // تقرير دوري كل 10 ثواني
 
-uint8_t receiverMac[] = {0x70, 0x4B, 0xCA, 0x8E, 0xED, 0x70};
-
-Tracking tracker;
-Stabilizer stabilizer;
-RadioSender radio;
-
-char lineBuf[32];
-uint8_t lineLen = 0;
-unsigned long lastAlertTime = 0;
-unsigned long lastHeartbeatTime = 0;
-
-void handleLine(const char *s) {
-    if (strcmp(s, "S") == 0) {
-        tracker.goNeutral();
-        return;
+const char* alertName(AlertType a) {
+    switch (a) {
+        case AlertType::NONE:  return "NONE";
+        case AlertType::DRONE: return "DRONE";
+        default:               return "UNKNOWN";
     }
+}
 
-    int x = 0, y = 0, threatAngle = 0;
-    if (sscanf(s, "D,%d,%d,%d", &x, &y, &threatAngle) == 3) {
-        tracker.track3Zones(x);
-
-        unsigned long now = millis();
-        if (now - lastAlertTime >= 3000) {
-            lastAlertTime = now;
-            radio.sendPacket(1, (int16_t)threatAngle, (int16_t)tracker.getPanAngle(), (int16_t)tracker.getTiltAngle());
-        }
+const char* evName(CommsEventType t) {
+    switch (t) {
+        case CommsEventType::ALERT_STARTED: return "ALERT_STARTED";
+        case CommsEventType::ALERT_ENDED:   return "ALERT_ENDED";
+        case CommsEventType::PEER_ONLINE:   return "PEER_ONLINE";
+        case CommsEventType::PEER_OFFLINE:  return "PEER_OFFLINE";
+        default:                            return "?";
     }
+}
+
+void printPeers() {
+    PeerInfo peers[COMMS_MAX_PEERS];
+    uint8_t n = comms.getPeers(peers, COMMS_MAX_PEERS);
+    Serial.printf("[PEERS] n=%u linked=%d\n", n, comms.isLinked());
+    for (uint8_t i = 0; i < n; i++) {
+        Serial.printf("  #%u %s alert=%s mode=%u rssi=%d seen=%lums ago\n",
+                      peers[i].id,
+                      peers[i].online ? "ONLINE " : "OFFLINE",
+                      alertName(peers[i].alert),
+                      peers[i].mode,
+                      peers[i].rssi,
+                      (unsigned long)peers[i].msSinceSeen);
+    }
+}
+
+void printStats() {
+    CommsStats s = comms.getStats();
+    Serial.printf("[STATS] tx=%lu txFail=%lu rx=%lu rejected=%lu evDropped=%lu err=%u\n",
+                  (unsigned long)s.txPackets, (unsigned long)s.txFailed,
+                  (unsigned long)s.rxPackets, (unsigned long)s.rxRejected,
+                  (unsigned long)s.eventsDropped, (unsigned)comms.lastError());
+}
+
+void printHelp() {
+    Serial.println("d=DRONE  c=CLEAR  0..3=mode(A..D)  p=peers  s=stats  h=help");
 }
 
 void setup() {
     Serial.begin(115200);
-    tracker.begin(PAN_PIN, TILT_PIN);
-    stabilizer.begin();
-    radio.begin(receiverMac);
+    delay(300);
+
+    CommsConfig cfg;
+    cfg.soldierId = SOLDIER_ID;          // باقي الإعدادات افتراضية، وبدون مفتاح (للاختبار فقط)
+
+    if (comms.begin(cfg)) Serial.printf("[OK] Comms ready, I am soldier #%d\n", SOLDIER_ID);
+    else                  Serial.printf("[ERR] begin failed, err=%u\n", (unsigned)comms.lastError());
+    printHelp();
 }
 
 void loop() {
+    comms.update();                      // دائماً أول سطر
+
+    // 1) الأحداث الواردة
+    CommsEvent ev;
+    while (comms.poll(ev)) {
+        Serial.printf("[EVENT] %s from #%u alert=%s expired=%d\n",
+                      evName(ev.type), ev.senderId, alertName(ev.alert), ev.expired);
+    }
+
+    // 2) أوامر الكيبورد من الـ Serial Monitor
     while (Serial.available()) {
         char c = (char)Serial.read();
-        if (c == '\n') {
-            lineBuf[lineLen] = '\0';
-            handleLine(lineBuf);
-            lineLen = 0;
-        } else if (c != '\r' && lineLen < sizeof(lineBuf) - 1) {
-            lineBuf[lineLen++] = c;
+        switch (c) {
+            case 'd': Serial.printf("[TX] setAlert(DRONE) -> %d\n", comms.setAlert(AlertType::DRONE)); break;
+            case 'c': Serial.printf("[TX] setAlert(NONE)  -> %d\n", comms.setAlert(AlertType::NONE));  break;
+            case '0': case '1': case '2': case '3':
+                comms.setMode((uint8_t)(c - '0'));
+                Serial.printf("[TX] setMode(%c)\n", c);
+                break;
+            case 'p': printPeers(); break;
+            case 's': printStats(); break;
+            case 'h': printHelp();  break;
+            default: break;          // تجاهل \r \n والمسافات
         }
     }
 
-    unsigned long now = millis();
-    if (now - lastHeartbeatTime >= 2000) {
-        lastHeartbeatTime = now;
-        radio.sendPacket(0, 0, (int16_t)tracker.getPanAngle(), (int16_t)tracker.getTiltAngle());
+    // 3) تقرير دوري
+    if (millis() - lastReport >= REPORT_MS) {
+        lastReport = millis();
+        printPeers();
     }
 }
-
-#else
-RadioReceiver radio;
-
-void setup() {
-    Serial.begin(115200);
-    delay(500);
-    radio.begin();
-}
-
-void loop() {
-    radio.update();
-}
-#endif
