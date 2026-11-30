@@ -5,6 +5,7 @@ import time
 import json
 import queue
 import wave
+import threading
 from enum import Enum
 from datetime import datetime
 import numpy as np
@@ -59,7 +60,7 @@ INTENT_MAPPER = {
 
     # Status Queries (Time & Vitals)
 
-    "time": CommandID.QUERY_TIME,
+    "show time": CommandID.QUERY_TIME,
     "health": CommandID.QUERY_VITALS,
 
 }
@@ -124,7 +125,7 @@ init_warning_sounds()
 # 3. دوال النطق الإنجليزي المصلحة والتحذيرات القادمة من (Main -> Speaker)
 # =====================================================================
 audio_queue = queue.Queue()
-
+audio_output_lock = threading.Lock()
 def clear_audio_queue():
     """تفريغ طابور الميكروفون لمنع النظام من سماع صدى صوته"""
     while not audio_queue.empty():
@@ -186,11 +187,19 @@ def speak_tts(text, force_speak=False):
     clear_audio_queue()
 
 def send_audio_warning(warning_type, direction_label="North East", azimuth_deg=45):
-    """[تُستدعى حصرياً من الكود الرئيسي Main] لإطلاق التحذيرات الصوتية الأربعة"""
+    """تشغيل التحذير بشكل متسلسل لمنع تداخل الأصوات."""
     if not system_running:
         print("[Muted Alert]: System is currently disabled by Emergency Switch.")
         return
 
+    # يمنع تشغيل أكثر من تحذير صوتي في الوقت نفسه.
+    with audio_output_lock:
+        if not system_running:
+            return
+        _send_audio_warning_locked(warning_type, direction_label, azimuth_deg)
+
+
+def _send_audio_warning_locked(warning_type, direction_label, azimuth_deg):
     w_type = warning_type.upper()
     print(f"\n[Warning Received from Main]: Type={w_type} | Direction={direction_label} | Angle={azimuth_deg}")
 
@@ -296,7 +305,10 @@ def on_voice_message_received(event):
     if event.get("source") == "KEYBOARD_EMERGENCY":
         return
 
-    cmd_id = event["cmd_id"]
+    try:
+        cmd_id = CommandID(event["cmd_id"])
+    except (KeyError, ValueError):
+        return
 
     if cmd_id == CommandID.SET_MODE_A:
         speak_tts("Command received. Mode Alpha, Sky Shield activated.")
@@ -360,7 +372,7 @@ def parse_vosk_message(vosk_json_str, callback_fn=on_voice_message_received):
 
 def start_voice_module(main_callback=on_voice_message_received):
     """Start continuous offline English voice recognition & emergency listener"""
-    model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_en")
+    model_path = "model_en"
     samplerate = 16000
 
     if not os.path.exists(model_path):
@@ -377,7 +389,7 @@ def start_voice_module(main_callback=on_voice_message_received):
         print("\n============================================================")
         print("   FALCON EYE - ENGLISH VOICE MODULE & STATE MACHINE READY")
         print("============================================================")
-        print("• Mode A (Anti-Drone) : 'tracking'")
+        print("• Mode A (Anti-Drone) : 'mode one'")
         print("• Mode B (Blind-Spot) : 'mode two'")
         print("• Mode C (Periscope)  : 'mode three'")
         print("• Mode D (Standby)    : 'standby'")
