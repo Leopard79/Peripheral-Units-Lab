@@ -1,560 +1,1245 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FALCON EYE // TACTICAL HUD</title>
-    <style>
-        :root {
-            --bg-dark: #070b0e;
-            --panel-bg: #0e161c;
-            --border-safe: #173a2c;
-            --accent-safe: #00e676;
-            --accent-safe-dim: rgba(0, 230, 118, 0.14);
-            --border-alert: #ff1744;
-            --accent-alert: #ff2a4b;
-            --accent-alert-dim: rgba(255, 42, 75, 0.22);
-            --text-main: #e6f1f5;
-            --text-muted: #7c93a1;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FALCON EYE // TACTICAL HUD</title>
+  <style>
+    :root {
+      --bg-dark: #070b0e;
+      --panel-bg: #0e161c;
+      --panel-border: #1d2d38;
+      --border-safe: #173a2c;
+      --accent-safe: #00e676;
+      --accent-safe-dim: rgba(0, 230, 118, 0.14);
+      --border-alert: #ff1744;
+      --accent-alert: #ff2a4b;
+      --accent-warn: #ffc107;
+      --text-main: #e6f1f5;
+      --text-muted: #7c93a1;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        body {
-            font-family: "Courier New", Courier, monospace, system-ui, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            padding: 14px;
-            border: 3px solid var(--border-safe);
-            transition: border-color 0.2s ease, background-color 0.2s ease;
-            overflow-x: hidden;
-        }
+    html, body {
+      touch-action: pan-y;
+    }
 
-        body.alert-active {
-            border-color: var(--border-alert);
-            animation: screenPulse 0.75s infinite alternate;
-        }
+    body {
+      font-family: "Courier New", Courier, monospace, system-ui, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border: 3px solid var(--border-safe);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      overflow-x: hidden;
+    }
 
-        @keyframes screenPulse {
-            0% {
-                background-color: #160408;
-                box-shadow: inset 0 0 25px rgba(255, 23, 68, 0.35);
-            }
-            100% {
-                background-color: #2b060e;
-                box-shadow: inset 0 0 55px rgba(255, 23, 68, 0.7);
-            }
-        }
+    body.alert-active {
+      border-color: var(--border-alert);
+      animation: screenPulse 0.8s infinite alternate;
+    }
 
-        .hud-container {
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            flex: 1;
-        }
+    body.guarding-calm {
+      background-color: #050709;
+      border-color: #13222b;
+      animation: none;
+    }
 
-        .header {
-            background: var(--panel-bg);
-            border: 1px solid #1d2d38;
-            border-radius: 10px;
-            padding: 10px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    @keyframes screenPulse {
+      0% {
+        background-color: #160408;
+        box-shadow: inset 0 0 24px rgba(255, 23, 68, 0.3);
+      }
+      100% {
+        background-color: #29060e;
+        box-shadow: inset 0 0 48px rgba(255, 23, 68, 0.6);
+      }
+    }
 
-        .brand {
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: var(--accent-safe);
-        }
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 8, 11, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 14px;
+    }
 
-        body.alert-active .brand {
-            color: var(--accent-alert);
-        }
+    #start-overlay.hidden {
+      display: none;
+    }
 
-        .link-pill {
-            font-size: 0.7rem;
-            padding: 4px 8px;
-            border-radius: 6px;
-            background: var(--accent-safe-dim);
-            color: var(--accent-safe);
-            border: 1px solid rgba(0, 230, 118, 0.35);
-            font-weight: 700;
-        }
+    .start-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent-safe);
+    }
 
-        .link-pill.offline {
-            background: rgba(255, 193, 7, 0.15);
-            color: #ffc107;
-            border-color: rgba(255, 193, 7, 0.4);
-        }
+    .start-btn {
+      background: var(--accent-safe);
+      color: #05110b;
+      border: none;
+      border-radius: 12px;
+      padding: 18px 34px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-family: inherit;
+      cursor: pointer;
+    }
 
-        .mode-banner {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-safe);
-            border-radius: 10px;
-            padding: 10px;
-            text-align: center;
-        }
+    .start-note {
+      max-width: 360px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
 
-        body.alert-active .mode-banner {
-            border-color: var(--accent-alert);
-            background: var(--accent-alert-dim);
-        }
+    .hud-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
 
-        .mode-label {
-            font-size: 0.68rem;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            margin-bottom: 3px;
-        }
+    .squad-alert-banner {
+      display: none;
+      background: rgba(255, 23, 68, 0.22);
+      border: 1px solid var(--accent-alert);
+      color: #ff6b81;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-align: center;
+    }
 
-        .mode-value {
-            font-size: 1rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: var(--accent-safe);
-        }
+    .squad-alert-banner.visible {
+      display: block;
+    }
 
-        body.alert-active .mode-value {
-            color: var(--accent-alert);
-        }
+    .header {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .status-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-safe);
-            border-radius: 12px;
-            padding: 12px 14px;
-            text-align: center;
-        }
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--accent-safe);
+    }
 
-        body.alert-active .status-card {
-            border-color: var(--accent-alert);
-            background: rgba(45, 7, 15, 0.85);
-        }
+    body.alert-active .brand {
+      color: var(--accent-alert);
+    }
 
-        .threat-title {
-            font-size: 1.35rem;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            color: var(--accent-safe);
-        }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        body.alert-active .threat-title {
-            color: var(--accent-alert);
-            animation: textBlink 0.45s infinite alternate;
-        }
+    .phase-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(124, 147, 161, 0.14);
+      color: var(--text-main);
+      border: 1px solid #2b4150;
+    }
 
-        @keyframes textBlink {
-            from { opacity: 1; transform: scale(1); }
-            to   { opacity: 0.65; transform: scale(1.03); }
-        }
+    .phase-pill.hidden {
+      display: none;
+    }
 
-        .threat-sub {
-            margin-top: 4px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
+    .link-pill {
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-safe-dim);
+      color: var(--accent-safe);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      font-weight: 700;
+    }
 
-        .feed-panel {
-            background: var(--panel-bg);
-            border: 1px solid #1d2d38;
-            border-radius: 12px;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+    .link-pill.offline {
+      background: rgba(255, 193, 7, 0.15);
+      color: var(--accent-warn);
+      border-color: rgba(255, 193, 7, 0.45);
+    }
 
-        body.alert-active .feed-panel {
-            border-color: var(--accent-alert);
-        }
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
 
-        .feed-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            letter-spacing: 1px;
-        }
+    body.alert-active .panel.alert-frame {
+      border-color: var(--accent-alert);
+    }
 
-        .feed-box {
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            background: #05080b;
-            border: 1px solid #1b2a34;
-            border-radius: 8px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .hidden {
+      display: none !important;
+    }
 
-        #live-frame {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-        }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
 
-        #feed-placeholder {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            text-align: center;
-            padding: 12px;
-        }
+    .mode-btn {
+      background: #132029;
+      color: var(--text-main);
+      border: 1px solid #294152;
+      border-radius: 9px;
+      padding: 11px 4px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
 
-        .compass-panel {
-            background: var(--panel-bg);
-            border: 1px solid #1d2d38;
-            border-radius: 12px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .mode-btn:active {
+      transform: scale(0.95);
+    }
 
-        body.alert-active .compass-panel {
-            border-color: var(--accent-alert);
-        }
+    .mode-btn.active-mode {
+      background: var(--accent-safe-dim);
+      border-color: var(--accent-safe);
+      color: var(--accent-safe);
+    }
 
-        .compass-ring {
-            position: relative;
-            width: 185px;
-            height: 185px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 230, 118, 0.08) 0%, rgba(10, 18, 24, 0.95) 72%);
-            border: 2px solid #243947;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .mode-btn.pending-mode {
+      border-color: var(--accent-warn);
+      color: var(--accent-warn);
+    }
 
-        body.alert-active .compass-ring {
-            background: radial-gradient(circle, rgba(255, 42, 75, 0.22) 0%, rgba(24, 6, 11, 0.95) 72%);
-            border-color: var(--accent-alert);
-        }
+    .mode-feedback {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 16px;
+    }
 
-        .cardinal {
-            position: absolute;
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
+    .mode-feedback.warn {
+      color: var(--accent-warn);
+      font-weight: 700;
+    }
 
-        .cardinal.n { top: 6px; left: 50%; transform: translateX(-50%); color: var(--accent-safe); }
-        .cardinal.s { bottom: 6px; left: 50%; transform: translateX(-50%); }
-        .cardinal.e { right: 8px; top: 50%; transform: translateY(-50%); }
-        .cardinal.w { left: 8px; top: 50%; transform: translateY(-50%); }
+    .status-card {
+      text-align: center;
+    }
 
-        .pointer-wrapper {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            transform: rotate(0deg);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding-top: 16px;
-        }
+    body.alert-active .status-card {
+      border-color: var(--accent-alert);
+      background: rgba(45, 7, 15, 0.85);
+    }
 
-        .arrow-indicator {
-            width: 0;
-            height: 0;
-            border-left: 11px solid transparent;
-            border-right: 11px solid transparent;
-            border-bottom: 24px solid var(--text-muted);
-            transition: border-bottom-color 0.2s ease;
-        }
+    .threat-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent-safe);
+    }
 
-        body.alert-active .arrow-indicator {
-            border-bottom-color: var(--accent-alert);
-        }
+    body.alert-active .threat-title {
+      color: var(--accent-alert);
+    }
 
-        .compass-center {
-            z-index: 2;
-            background: var(--bg-dark);
-            border: 1px solid #2b4150;
-            border-radius: 8px;
-            padding: 5px 9px;
-            text-align: center;
-        }
+    .threat-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
-        .angle-readout {
-            font-size: 0.98rem;
-            font-weight: 700;
-        }
+    .compass-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px;
+    }
 
-        .dir-readout {
-            font-size: 0.74rem;
-            color: var(--accent-safe);
-            font-weight: 700;
-            margin-top: 2px;
-        }
+    .compass-ring {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 230, 118, 0.07) 0%, rgba(10, 18, 24, 0.96) 74%);
+      border: 2px solid #243947;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        body.alert-active .dir-readout {
-            color: var(--accent-alert);
-        }
+    body.alert-active .compass-ring {
+      background: radial-gradient(circle, rgba(255, 42, 75, 0.2) 0%, rgba(24, 6, 11, 0.96) 74%);
+      border-color: var(--accent-alert);
+    }
 
-        .keypad-panel {
-            background: var(--panel-bg);
-            border: 1px solid #1d2d38;
-            border-radius: 12px;
-            padding: 12px;
-        }
+    .clock-num {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
 
-        .keypad-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
+    .clock-num.top-twelve {
+      color: var(--accent-safe);
+      font-weight: 900;
+    }
 
-        .key-btn {
-            background: #132029;
-            color: var(--text-main);
-            border: 1px solid #294152;
-            border-radius: 10px;
-            padding: 16px 0;
-            font-size: 1.25rem;
-            font-weight: 800;
-            font-family: inherit;
-            cursor: pointer;
-            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
-        }
+    .pointer-wrapper {
+      position: absolute;
+      inset: 0;
+      transform: rotate(0deg);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 26px;
+      pointer-events: none;
+    }
 
-        .key-btn:active, .key-btn:disabled {
-            transform: scale(0.94);
-            background: var(--accent-safe);
-            color: #05110b;
-            border-color: var(--accent-safe);
-        }
+    .pointer-wrapper.inactive .arrow-indicator {
+      opacity: 0.25;
+      border-bottom-color: var(--text-muted);
+    }
 
-        .cmd-status {
-            margin-top: 8px;
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-align: center;
-            min-height: 18px;
-        }
-    </style>
+    .arrow-indicator {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-bottom: 24px solid var(--accent-safe);
+      transition: border-bottom-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    body.alert-active .arrow-indicator {
+      border-bottom-color: var(--accent-alert);
+    }
+
+    .compass-center {
+      z-index: 2;
+      background: var(--bg-dark);
+      border: 1px solid #2b4150;
+      border-radius: 10px;
+      padding: 6px 11px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .clock-readout {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-safe);
+    }
+
+    body.alert-active .clock-readout {
+      color: var(--accent-alert);
+    }
+
+    .deg-readout {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .media-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .media-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #05080b;
+      border: 1px solid #1b2a34;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-empty {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .snap-caption {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-main);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 9px;
+      border: 1px solid #2b4557;
+      background: #14232e;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: var(--accent-safe-dim);
+      border-color: var(--accent-safe);
+      color: var(--accent-safe);
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .joystick-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .joy-base {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: #080d11;
+      border: 2px solid #263d4d;
+      touch-action: none;
+    }
+
+    .joy-thumb {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      left: 51px;
+      top: 51px;
+      border-radius: 50%;
+      background: rgba(0, 230, 118, 0.25);
+      border: 2px solid var(--accent-safe);
+      pointer-events: none;
+    }
+
+    .joy-readout {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .guard-banner {
+      text-align: center;
+      padding: 16px 12px;
+    }
+
+    .guard-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--text-main);
+    }
+
+    .guard-title.lost {
+      color: var(--accent-warn);
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .squad-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .peer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090f14;
+      border: 1px solid #192833;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+    }
+
+    .peer-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #546e7a;
+    }
+
+    .dot.on {
+      background: var(--accent-safe);
+    }
+
+    .dot.off {
+      background: #455a64;
+    }
+
+    .dot.alert-dot {
+      background: var(--accent-alert);
+    }
+
+    .peer-badge {
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(255, 23, 68, 0.22);
+      color: var(--accent-alert);
+      border: 1px solid var(--accent-alert);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #090f14;
+      border: 1px solid #1b2c38;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      color: var(--text-main);
+    }
+  </style>
 </head>
 <body>
-    <div class="hud-container">
-        <div class="header">
-            <div class="brand">FALCON EYE // A</div>
-            <div id="conn-badge" class="link-pill">POLLING 500ms</div>
-        </div>
+  <div id="start-overlay">
+    <div class="start-title">FALCON EYE</div>
+    <button id="tap-start-btn" type="button" class="start-btn">TAP TO START</button>
+    <div class="start-note">
+      Silent tactical display (vibration + visual only). Keep screen awake or adjust phone screen timeout if needed.
+    </div>
+    <video id="nosleep-video" muted playsinline loop style="width:2px;height:2px;opacity:0.01;position:fixed;bottom:0;right:0;"></video>
+  </div>
 
-        <div class="mode-banner">
-            <div class="mode-label">SYSTEM MODE</div>
-            <div id="mode-display" class="mode-value">MODE_A - SCANNING</div>
-        </div>
+  <div class="hud-container">
+    <div id="squad-alert-banner" class="squad-alert-banner"></div>
 
-        <div class="status-card">
-            <div id="threat-title" class="threat-title">AREA CLEAR</div>
-            <div id="threat-sub" class="threat-sub">No airborne target detected</div>
-        </div>
-
-        <div class="feed-panel">
-            <div class="feed-header">
-                <!-- تم تغيير النص ليعكس أن الصورة تظهر فقط عند وجود خطر -->
-                <span>THREAT SNAPSHOT</span>
-                <span id="img-time">--:--:--</span>
-            </div>
-            <div class="feed-box">
-                <img id="live-frame" alt="Threat Frame">
-                <!-- تم تغيير رسالة الانتظار -->
-                <div id="feed-placeholder">CAMERA STANDBY - WAITING FOR THREAT...</div>
-            </div>
-        </div>
-
-        <div class="compass-panel">
-            <div class="compass-ring">
-                <span class="cardinal n">N (0°)</span>
-                <span class="cardinal e">E (90°)</span>
-                <span class="cardinal s">S (180°)</span>
-                <span class="cardinal w">W (270°)</span>
-
-                <div id="pointer-wrapper" class="pointer-wrapper">
-                    <div class="arrow-indicator"></div>
-                </div>
-
-                <div class="compass-center">
-                    <div id="angle-display" class="angle-readout">0°</div>
-                    <div id="dir-display" class="dir-readout">NONE</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="keypad-panel">
-            <div class="keypad-grid">
-                <button type="button" class="key-btn" onclick="sendLetter('A', this)">A</button>
-                <button type="button" class="key-btn" onclick="sendLetter('B', this)">B</button>
-                <button type="button" class="key-btn" onclick="sendLetter('C', this)">C</button>
-                <button type="button" class="key-btn" onclick="sendLetter('D', this)">D</button>
-            </div>
-            <div id="cmd-status" class="cmd-status">TAP A SQUARE TO SEND LETTER TO TERMINAL</div>
-        </div>
+    <div class="header">
+      <div id="brand-title" class="brand">FALCON EYE // STANDBY</div>
+      <div class="header-right">
+        <span id="phase-badge" class="phase-pill hidden"></span>
+        <span id="link-badge" class="link-pill">POLLING</span>
+      </div>
     </div>
 
-    <script>
-        let wasDetected = false;
-        let lastImageSeq = -1;
-        let currentVisualAngle = 0; // لضمان دوران سلس للبوصلة
+    <div class="panel">
+      <div class="mode-grid">
+        <button type="button" class="mode-btn" data-mode="MODE_A" onclick="requestMode('MODE_A')">A</button>
+        <button type="button" class="mode-btn" data-mode="MODE_B" onclick="requestMode('MODE_B')">B</button>
+        <button type="button" class="mode-btn" data-mode="MODE_C" onclick="requestMode('MODE_C')">C</button>
+        <button type="button" class="mode-btn" data-mode="STANDBY" onclick="requestMode('STANDBY')">D</button>
+      </div>
+      <div id="mode-feedback" class="mode-feedback"></div>
+    </div>
 
-        function formatModeText(mode) {
-            const modes = {
-                "MODE_A": "MODE_A - SCANNING",
-                "MODE_B": "MODE_B - BLIND-SPOT GUARD",
-                "MODE_C": "MODE_C - TACTICAL SCOPE",
-                "STANDBY": "STANDBY - POWER SAVING"
-            };
-            return modes[mode] || "NOT ACTIVE";
+    <div id="status-panel" class="panel status-card alert-frame">
+      <div id="threat-title" class="threat-title">AREA CLEAR</div>
+      <div id="threat-sub" class="threat-sub">No active alert</div>
+    </div>
+
+    <div id="guard-lost-panel" class="panel guard-banner hidden">
+      <div class="guard-title lost">GUARD LOST</div>
+      <div class="controls-row">
+        <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
+      </div>
+    </div>
+
+    <div id="guarding-panel" class="panel guard-banner hidden">
+      <div class="guard-title">GUARDING</div>
+      <div class="controls-row">
+        <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
+      </div>
+    </div>
+
+    <div id="compass-panel" class="panel compass-panel alert-frame">
+      <div id="compass-ring" class="compass-ring">
+        <div id="pointer-wrapper" class="pointer-wrapper inactive">
+          <div class="arrow-indicator"></div>
+        </div>
+        <div class="compass-center">
+          <div id="clock-readout" class="clock-readout">—</div>
+          <div id="deg-readout" class="deg-readout">--°</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="live-panel" class="panel hidden">
+      <div class="media-header">
+        <span>LIVE FEED</span>
+        <span id="stream-state">OFFLINE</span>
+      </div>
+      <div class="media-box">
+        <img id="live-img" alt="Live Stream" class="hidden" />
+        <div id="live-empty" class="media-empty">NO LIVE STREAM</div>
+      </div>
+
+      <div class="joystick-wrap">
+        <div id="joy-base" class="joy-base">
+          <div id="joy-thumb" class="joy-thumb"></div>
+        </div>
+        <div id="joy-readout" class="joy-readout">PAN: 0.00 | TILT: 0.00</div>
+      </div>
+
+      <div id="aiming-actions" class="controls-row hidden">
+        <button type="button" class="action-btn primary" onclick="sendEvent('GUARD_CONFIRM', { preset: null })">OK</button>
+        <button type="button" class="action-btn" onclick="sendEvent('GUARD_CONFIRM', { preset: 'BACK' })">BACK 180°</button>
+      </div>
+    </div>
+
+    <div id="snapshot-panel" class="panel alert-frame">
+      <div class="media-header">
+        <span>SNAPSHOT</span>
+        <span id="snap-time">--:--:--</span>
+      </div>
+      <div class="media-box">
+        <img id="snap-img" alt="Snapshot" class="hidden" />
+        <div id="snap-empty" class="media-empty">NO SNAPSHOT</div>
+      </div>
+      <div id="snap-caption" class="snap-caption"></div>
+    </div>
+
+    <div id="squad-panel" class="panel">
+      <div class="section-title">SQUAD</div>
+      <div id="squad-list" class="squad-list">
+        <div class="media-empty">No squad peers</div>
+      </div>
+    </div>
+
+    <div id="status-chips-panel" class="panel">
+      <div class="section-title">SYSTEM STATUS</div>
+      <div id="status-chips" class="chips-wrap">
+        <span class="media-empty">No extra status fields</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function buildClockDial() {
+      const ring = document.getElementById("compass-ring");
+      const radius = 94;
+      for (let h = 1; h <= 12; h++) {
+        const angleDeg = h * 30;
+        const rad = (angleDeg - 90) * (Math.PI / 180);
+        const x = Math.cos(rad) * radius;
+        const y = Math.sin(rad) * radius;
+        const el = document.createElement("div");
+        el.className = "clock-num" + (h === 12 ? " top-twelve" : "");
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        el.textContent = String(h);
+        ring.appendChild(el);
+      }
+    })();
+
+    function enableNoSleepCanvas() {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 2;
+        canvas.height = 2;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, 2, 2);
+        }
+        const vid = document.getElementById("nosleep-video");
+        if (canvas.captureStream && vid) {
+          vid.srcObject = canvas.captureStream(1);
+          vid.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function vibrateOnce(pattern) {
+      if ("vibrate" in navigator) {
+        try {
+          navigator.vibrate(pattern);
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById("tap-start-btn").addEventListener("click", () => {
+      document.getElementById("start-overlay").classList.add("hidden");
+      enableNoSleepCanvas();
+      vibrateOnce(80);
+    });
+
+    async function sendEvent(type, data) {
+      try {
+        await fetch("/api/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, data: data || {} }),
+          cache: "no-store"
+        });
+      } catch (e) {}
+    }
+
+    let pendingMode = null;
+    let pendingUntil = 0;
+    let currentServerMode = null;
+
+    function requestMode(targetMode) {
+      pendingMode = targetMode;
+      pendingUntil = Date.now() + 2000;
+      updateModeButtonsUI();
+      sendEvent("MODE_REQUEST", { mode: targetMode });
+    }
+
+    function updateModeButtonsUI() {
+      const btns = document.querySelectorAll(".mode-btn");
+      const fb = document.getElementById("mode-feedback");
+      const now = Date.now();
+
+      if (pendingMode && currentServerMode === pendingMode) {
+        pendingMode = null;
+        pendingUntil = 0;
+      }
+
+      if (pendingMode && now > pendingUntil) {
+        fb.textContent = `NOT AVAILABLE (${pendingMode})`;
+        fb.className = "mode-feedback warn";
+        pendingMode = null;
+      } else if (pendingMode) {
+        fb.textContent = `REQUESTING ${pendingMode}...`;
+        fb.className = "mode-feedback warn";
+      } else {
+        fb.textContent = "";
+        fb.className = "mode-feedback";
+      }
+
+      btns.forEach((b) => {
+        const m = b.getAttribute("data-mode");
+        b.classList.toggle("active-mode", m === currentServerMode);
+        b.classList.toggle("pending-mode", m === pendingMode);
+      });
+    }
+
+    let visualAngle = 0;
+    let hasVisualAngle = false;
+
+    function updateCompass(alertObj) {
+      const ptr = document.getElementById("pointer-wrapper");
+      const clkEl = document.getElementById("clock-readout");
+      const degEl = document.getElementById("deg-readout");
+
+      const active = Boolean(alertObj && alertObj.active);
+      const az = alertObj && typeof alertObj.azimuth_deg === "number" ? alertObj.azimuth_deg : null;
+      const clk = alertObj && alertObj.clock != null ? alertObj.clock : null;
+
+      if (!active || az === null || Number.isNaN(az)) {
+        ptr.classList.add("inactive");
+        clkEl.textContent = "—";
+        degEl.textContent = "--°";
+        return;
+      }
+
+      const target = ((az % 360) + 360) % 360;
+      if (!hasVisualAngle) {
+        visualAngle = target;
+        hasVisualAngle = true;
+      } else {
+        const curMod = ((visualAngle % 360) + 360) % 360;
+        let diff = target - curMod;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        visualAngle += diff;
+      }
+
+      ptr.classList.remove("inactive");
+      ptr.style.transform = `rotate(${visualAngle}deg)`;
+      clkEl.textContent = clk != null ? `${clk} o'clock` : "—";
+      degEl.textContent = `${Math.round(target)}°`;
+    }
+
+    let prevAlertActive = false;
+    const prevSquadDroneIds = new Set();
+
+    function updateAlertAndSquad(data) {
+      const alertObj = data.alert || { active: false, kind: null, azimuth_deg: null, clock: null };
+      const isAlert = Boolean(alertObj.active);
+      const kind = alertObj.kind || "";
+      const clk = alertObj.clock;
+
+      const titleEl = document.getElementById("threat-title");
+      const subEl = document.getElementById("threat-sub");
+
+      if (isAlert) {
+        document.body.classList.add("alert-active");
+        if (kind === "DRONE") {
+          titleEl.textContent = "DRONE DETECTED";
+        } else if (kind === "PERSON") {
+          titleEl.textContent = "PERSON DETECTED";
+        } else {
+          titleEl.textContent = kind || "ALERT";
+        }
+        subEl.textContent = clk != null ? `${clk} o'clock` : "";
+        if (!prevAlertActive) {
+          vibrateOnce([250, 80, 250]);
+        }
+      } else {
+        document.body.classList.remove("alert-active");
+        titleEl.textContent = "AREA CLEAR";
+        subEl.textContent = "No active threat";
+      }
+      prevAlertActive = isAlert;
+
+      const squad = Array.isArray(data.squad) ? data.squad : [];
+      const squadListEl = document.getElementById("squad-list");
+      const bannerEl = document.getElementById("squad-alert-banner");
+      const activeDronePeers = [];
+      let newDroneAlertForVibration = false;
+
+      if (squad.length === 0) {
+        squadListEl.innerHTML = '<div class="media-empty">No squad peers</div>';
+      } else {
+        squadListEl.innerHTML = "";
+        squad.forEach((p) => {
+          const id = p.id;
+          const online = Boolean(p.online);
+          const pAlert = p.alert || null;
+          const pMode = p.mode || "—";
+          const rssi = p.rssi != null ? `${p.rssi} dBm` : "--";
+
+          if (pAlert === "DRONE") {
+            activeDronePeers.push(id);
+            if (!prevSquadDroneIds.has(id)) {
+              newDroneAlertForVibration = true;
+            }
+          }
+
+          const row = document.createElement("div");
+          row.className = "peer-row";
+
+          const dotClass = pAlert === "DRONE" ? "dot alert-dot" : (online ? "dot on" : "dot off");
+          const badgeHtml = pAlert === "DRONE" ? `<span class="peer-badge">DRONE</span>` : "";
+
+          row.innerHTML = `
+            <div class="peer-left">
+              <span class="${dotClass}"></span>
+              <span>SOLDIER ${id}</span>
+              ${badgeHtml}
+            </div>
+            <div>${pMode} · ${rssi}</div>
+          `;
+          squadListEl.appendChild(row);
+        });
+      }
+
+      prevSquadDroneIds.clear();
+      activeDronePeers.forEach((id) => prevSquadDroneIds.add(id));
+
+      if (newDroneAlertForVibration) {
+        vibrateOnce([200, 70, 200]);
+      }
+
+      if (activeDronePeers.length > 0) {
+        bannerEl.textContent = `SOLDIER ${activeDronePeers[0]}: DRONE`;
+        bannerEl.classList.add("visible");
+      } else {
+        bannerEl.textContent = "";
+        bannerEl.classList.remove("visible");
+      }
+    }
+
+    let lastSnapshotSeq = 0;
+
+    function updateSnapshot(snap) {
+      const imgEl = document.getElementById("snap-img");
+      const emptyEl = document.getElementById("snap-empty");
+      const timeEl = document.getElementById("snap-time");
+      const capEl = document.getElementById("snap-caption");
+
+      if (!snap || !snap.seq || !snap.url) {
+        return;
+      }
+
+      if (snap.seq !== lastSnapshotSeq) {
+        lastSnapshotSeq = snap.seq;
+        imgEl.src = `${snap.url}?t=${Date.now()}`;
+        imgEl.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+      }
+      timeEl.textContent = snap.time || "--:--:--";
+      capEl.textContent = snap.caption || "";
+    }
+
+    let streamAttached = false;
+
+    function setLiveStreamEnabled(enabled, liveFlag, streamUrl) {
+      const imgEl = document.getElementById("live-img");
+      const emptyEl = document.getElementById("live-empty");
+      const stateEl = document.getElementById("stream-state");
+
+      if (!enabled) {
+        if (streamAttached) {
+          imgEl.removeAttribute("src");
+          streamAttached = false;
+        }
+        imgEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        stateEl.textContent = "PAUSED";
+        return;
+      }
+
+      if (!streamAttached && streamUrl) {
+        imgEl.src = streamUrl;
+        streamAttached = true;
+      }
+
+      if (liveFlag) {
+        imgEl.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+        stateEl.textContent = "LIVE";
+      } else {
+        imgEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        emptyEl.textContent = "NO RECENT FRAME";
+        stateEl.textContent = "STALE";
+      }
+    }
+
+    function updateStatusChips(statusObj) {
+      const wrap = document.getElementById("status-chips");
+      if (!statusObj || typeof statusObj !== "object") {
+        wrap.innerHTML = '<span class="media-empty">No extra status fields</span>';
+        return;
+      }
+      const keys = Object.keys(statusObj);
+      if (keys.length === 0) {
+        wrap.innerHTML = '<span class="media-empty">No extra status fields</span>';
+        return;
+      }
+
+      wrap.innerHTML = "";
+      keys.forEach((k) => {
+        const val = statusObj[k];
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        if (typeof val === "boolean") {
+          const dotColor = val ? "var(--accent-safe)" : "#ff5252";
+          chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${dotColor};display:inline-block;"></span><span>${k}</span>`;
+        } else {
+          chip.textContent = `${k}: ${String(val)}`;
+        }
+        wrap.appendChild(chip);
+      });
+    }
+
+    function applyLayout(mode, phase, alertObj, streamObj) {
+      const brandEl = document.getElementById("brand-title");
+      const phaseEl = document.getElementById("phase-badge");
+
+      const statusPanel = document.getElementById("status-panel");
+      const guardLostPanel = document.getElementById("guard-lost-panel");
+      const guardingPanel = document.getElementById("guarding-panel");
+      const compassPanel = document.getElementById("compass-panel");
+      const livePanel = document.getElementById("live-panel");
+      const aimingActions = document.getElementById("aiming-actions");
+      const snapshotPanel = document.getElementById("snapshot-panel");
+      const squadPanel = document.getElementById("squad-panel");
+      const chipsPanel = document.getElementById("status-chips-panel");
+
+      brandEl.textContent = `FALCON EYE // ${mode || "UNKNOWN"}`;
+
+      if (phase) {
+        phaseEl.textContent = phase;
+        phaseEl.classList.remove("hidden");
+      } else {
+        phaseEl.textContent = "";
+        phaseEl.classList.add("hidden");
+      }
+
+      document.body.classList.remove("guarding-calm");
+
+      statusPanel.classList.add("hidden");
+      guardLostPanel.classList.add("hidden");
+      guardingPanel.classList.add("hidden");
+      compassPanel.classList.add("hidden");
+      livePanel.classList.add("hidden");
+      aimingActions.classList.add("hidden");
+      snapshotPanel.classList.add("hidden");
+      squadPanel.classList.add("hidden");
+      chipsPanel.classList.add("hidden");
+
+      const isPersonAlert = Boolean(alertObj && alertObj.active && alertObj.kind === "PERSON");
+
+      if (mode === "MODE_A") {
+        statusPanel.classList.remove("hidden");
+        compassPanel.classList.remove("hidden");
+        snapshotPanel.classList.remove("hidden");
+        squadPanel.classList.remove("hidden");
+        chipsPanel.classList.remove("hidden");
+        setLiveStreamEnabled(false, false, null);
+      } else if (mode === "MODE_B") {
+        if (phase === "AIMING") {
+          livePanel.classList.remove("hidden");
+          aimingActions.classList.remove("hidden");
+          squadPanel.classList.remove("hidden");
+          chipsPanel.classList.remove("hidden");
+          setLiveStreamEnabled(true, Boolean(streamObj && streamObj.live), streamObj && streamObj.url);
+        } else if (phase === "GUARDING") {
+          document.body.classList.add("guarding-calm");
+          guardingPanel.classList.remove("hidden");
+          snapshotPanel.classList.remove("hidden");
+          squadPanel.classList.remove("hidden");
+          if (isPersonAlert) {
+            statusPanel.classList.remove("hidden");
+            compassPanel.classList.remove("hidden");
+          }
+          setLiveStreamEnabled(false, false, null);
+        } else if (phase === "GUARD_LOST") {
+          guardLostPanel.classList.remove("hidden");
+          squadPanel.classList.remove("hidden");
+          setLiveStreamEnabled(false, false, null);
+        } else {
+          statusPanel.classList.remove("hidden");
+          squadPanel.classList.remove("hidden");
+          chipsPanel.classList.remove("hidden");
+          setLiveStreamEnabled(false, false, null);
+        }
+      } else if (mode === "MODE_C") {
+        livePanel.classList.remove("hidden");
+        aimingActions.classList.add("hidden");
+        squadPanel.classList.remove("hidden");
+        chipsPanel.classList.remove("hidden");
+        setLiveStreamEnabled(true, Boolean(streamObj && streamObj.live), streamObj && streamObj.url);
+      } else if (mode === "STANDBY") {
+        statusPanel.classList.remove("hidden");
+        squadPanel.classList.remove("hidden");
+        chipsPanel.classList.remove("hidden");
+        setLiveStreamEnabled(false, false, null);
+      } else {
+        statusPanel.classList.remove("hidden");
+        compassPanel.classList.remove("hidden");
+        snapshotPanel.classList.remove("hidden");
+        squadPanel.classList.remove("hidden");
+        chipsPanel.classList.remove("hidden");
+        setLiveStreamEnabled(false, false, null);
+      }
+    }
+
+    (function initJoystick() {
+      const base = document.getElementById("joy-base");
+      const thumb = document.getElementById("joy-thumb");
+      const readout = document.getElementById("joy-readout");
+
+      const maxRadius = 50;
+      const deadzone = 0.1;
+
+      let activePointerId = null;
+      let curPan = 0.0;
+      let curTilt = 0.0;
+      let sendTimer = null;
+
+      function applyDeadzone(v) {
+        if (Math.abs(v) < deadzone) return 0.0;
+        const sign = Math.sign(v);
+        const scaled = (Math.abs(v) - deadzone) / (1.0 - deadzone);
+        return Number((sign * Math.max(0, Math.min(1, scaled))).toFixed(3));
+      }
+
+      function setThumbOffset(dx, dy) {
+        thumb.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      }
+
+      function pushJoySample() {
+        if (activePointerId === null) return;
+        sendEvent("JOYSTICK", { pan: curPan, tilt: curTilt });
+      }
+
+      function updateFromClientPos(clientX, clientY) {
+        const rect = base.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius && dist > 0) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+        setThumbOffset(dx, dy);
+        curPan = applyDeadzone(dx / maxRadius);
+        curTilt = applyDeadzone(-dy / maxRadius);
+        readout.textContent = `PAN: ${curPan.toFixed(2)} | TILT: ${curTilt.toFixed(2)}`;
+      }
+
+      base.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        base.setPointerCapture(e.pointerId);
+        updateFromClientPos(e.clientX, e.clientY);
+        pushJoySample();
+        if (sendTimer === null) {
+          sendTimer = setInterval(pushJoySample, 50);
+        }
+      });
+
+      base.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        updateFromClientPos(e.clientX, e.clientY);
+      });
+
+      function releaseJoystick(e) {
+        if (e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        activePointerId = null;
+        if (sendTimer !== null) {
+          clearInterval(sendTimer);
+          sendTimer = null;
+        }
+        curPan = 0.0;
+        curTilt = 0.0;
+        setThumbOffset(0, 0);
+        readout.textContent = "PAN: 0.00 | TILT: 0.00";
+        sendEvent("JOYSTICK", { pan: 0, tilt: 0 });
+      }
+
+      base.addEventListener("pointerup", releaseJoystick);
+      base.addEventListener("pointercancel", releaseJoystick);
+    })();
+
+    let pollingInFlight = false;
+
+    async function pollOnce() {
+      if (pollingInFlight) return;
+      pollingInFlight = true;
+
+      const badge = document.getElementById("link-badge");
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1000);
+
+      try {
+        const res = await fetch("/api/status", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const ageMs = typeof data.age_ms === "number" ? data.age_ms : 9999;
+        if (ageMs > 2000) {
+          badge.textContent = "LINK LOST";
+          badge.classList.add("offline");
+          document.body.classList.remove("alert-active");
+          document.getElementById("threat-title").textContent = "LINK LOST";
+          document.getElementById("threat-sub").textContent = `No main update (${ageMs} ms)`;
+          return;
         }
 
-        function triggerAlertVibration() {
-            if ("vibrate" in navigator) {
-                try {
-                    navigator.vibrate([300, 100, 300]);
-                } catch (e) {}
-            }
-        }
+        badge.textContent = "LIVE LINK";
+        badge.classList.remove("offline");
 
-        async function sendLetter(letter, btnEl) {
-            btnEl.disabled = true;
-            setTimeout(() => { btnEl.disabled = false; }, 300);
+        currentServerMode = data.mode || "STANDBY";
+        updateModeButtonsUI();
+        applyLayout(currentServerMode, data.phase || null, data.alert, data.stream);
+        updateAlertAndSquad(data);
+        updateCompass(data.alert);
+        updateSnapshot(data.snapshot);
+        updateStatusChips(data.status);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        badge.textContent = "LINK LOST";
+        badge.classList.add("offline");
+        document.body.classList.remove("alert-active");
+      } finally {
+        pollingInFlight = false;
+      }
+    }
 
-            const cmdEl = document.getElementById("cmd-status");
-            const timeStr = new Date().toLocaleTimeString('en-US', { hour12: false });
-            
-            try {
-                const res = await fetch("/api/command", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ command: letter })
-                });
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                cmdEl.textContent = `[${timeStr}] SENT [${letter}] TO TERMINAL`;
-            } catch (err) {
-                cmdEl.textContent = `[${timeStr}] FAILED TO SEND [${letter}]`;
-            }
-        }
-
-        function applyState(data) {
-            const titleEl = document.getElementById("threat-title");
-            const subEl = document.getElementById("threat-sub");
-            const modeDisplay = document.getElementById("mode-display");
-            
-            // 1. التحقق من حالة انقطاع الإشارة (> 2 ثانية)
-            const ageMs = data.age_ms || 0;
-            if (ageMs > 2000) {
-                document.body.classList.remove("alert-active");
-                titleEl.textContent = "NO SIGNAL FROM MAIN";
-                subEl.textContent = "Check connection to main system";
-                modeDisplay.textContent = "NOT ACTIVE";
-                document.getElementById("dir-display").textContent = "NONE";
-                
-                // إخفاء الصورة في حال فقدان الاتصال
-                document.getElementById("live-frame").style.display = "none";
-                document.getElementById("feed-placeholder").style.display = "block";
-                document.getElementById("feed-placeholder").textContent = "CONNECTION LOST...";
-                return;
-            }
-
-            const detected = Boolean(data.detected);
-            const direction = data.direction || "None";
-            const angle = Number.isFinite(Number(data.angle)) ? Number(data.angle) : 0;
-            const mode = data.mode || "MODE_A";
-
-            modeDisplay.textContent = formatModeText(mode);
-            document.getElementById("angle-display").textContent = `${angle}°`;
-            document.getElementById("dir-display").textContent = detected ? direction.toUpperCase() : "NONE";
-
-            // 2. تدوير سلس للبوصلة
-            const targetAngle = detected ? angle : 0;
-            let diff = targetAngle - (currentVisualAngle % 360);
-            if (diff > 180) diff -= 360;
-            if (diff < -180) diff += 360;
-            currentVisualAngle += diff;
-            document.getElementById("pointer-wrapper").style.transform = `rotate(${currentVisualAngle}deg)`;
-
-            // 3. تحديث نصوص وألوان حالة الخطر + تخصيص الاهتزاز للوضع A
-            if (detected) {
-                document.body.classList.add("alert-active");
-                
-                if (mode === "MODE_A") {
-                    titleEl.textContent = "DRONE DETECTED!";
-                    subEl.textContent = `Target bearing: ${direction} (${angle}°)`;
-                    
-                    if (!wasDetected) triggerAlertVibration();
-                } else if (mode === "MODE_B") {
-                    titleEl.textContent = "MOTION DETECTED!";
-                    subEl.textContent = `Rear threat at: ${direction}`;
-                } else {
-                    titleEl.textContent = "THREAT DETECTED!";
-                    subEl.textContent = `Direction: ${direction}`;
-                }
-            } else {
-                document.body.classList.remove("alert-active");
-                titleEl.textContent = "AREA CLEAR";
-                subEl.textContent = mode === "MODE_A" ? "Active drone scan in progress" : "System in standby";
-            }
-            wasDetected = detected;
-
-            // 4. تحديث وعرض الصورة *فقط* عند اكتشاف خطر
-            const imgEl = document.getElementById("live-frame");
-            const placeholderEl = document.getElementById("feed-placeholder");
-            const imgTimeEl = document.getElementById("img-time");
-
-            if (detected) {
-                if (data.image && data.image_seq !== lastImageSeq) {
-                    lastImageSeq = data.image_seq;
-                    imgEl.src = "data:image/jpeg;base64," + data.image;
-                    imgEl.style.display = "block";
-                    placeholderEl.style.display = "none";
-                    imgTimeEl.textContent = data.image_time || "--:--:--";
-                }
-            } else {
-                // إخفاء الصورة وإظهار النائب عند زوال الخطر
-                imgEl.style.display = "none";
-                placeholderEl.style.display = "block";
-                placeholderEl.textContent = "CAMERA STANDBY - WAITING FOR THREAT...";
-                imgTimeEl.textContent = "--:--:--";
-            }
-        }
-
-        async function pollStatus() {
-            const badge = document.getElementById("conn-badge");
-            try {
-                const res = await fetch("/api/status", { cache: "no-store" });
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                const data = await res.json();
-
-                badge.textContent = "LIVE LINK";
-                badge.classList.remove("offline");
-                applyState(data);
-            } catch (err) {
-                badge.textContent = "LINK LOST";
-                badge.classList.add("offline");
-            }
-        }
-
-        pollStatus();
-        setInterval(pollStatus, 500); // Polling كل نصف ثانية
-    </script>
+    setInterval(() => {
+      updateModeButtonsUI();
+      pollOnce();
+    }, 250);
+    pollOnce();
+  </script>
 </body>
 </html>
