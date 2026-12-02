@@ -1,10 +1,5 @@
-#ifndef TRACKING_H
-#define TRACKING_H
+#pragma once
 
 #include <Arduino.h>
-
-
-void initTracking();
-void updateTracking();
-
-#endif
+#include <ESP32Servo.h>
+#include <AccelStepper.h>

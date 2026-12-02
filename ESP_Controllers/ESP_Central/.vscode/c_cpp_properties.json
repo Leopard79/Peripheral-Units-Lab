@@ -10,6 +10,11 @@
             "includePath": [
                 "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/include",
                 "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/src",
+                "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/CameraTower",
+                "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/AccelStepper/src",
+                "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/MPU6050_light/src",
+                "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
+                "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/ESP32Servo/src",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/cores/esp32",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/dio_qspi/include",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/newlib/platform_include",
@@ -324,7 +329,6 @@
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/joltwallet__littlefs/include",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/fb_gfx/include",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/variants/esp32",
-                "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/CameraTower",
                 "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/RadioComm",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/ArduinoOTA/src",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/AsyncUDP/src",
@@ -368,7 +372,6 @@
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WiFiProv/src",
-                "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                 "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Zigbee/src",
                 ""
             ],
@@ -377,6 +380,11 @@
                 "path": [
                     "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/include",
                     "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/src",
+                    "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/CameraTower",
+                    "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/AccelStepper/src",
+                    "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/MPU6050_light/src",
+                    "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
+                    "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/.pio/libdeps/esp32dev/ESP32Servo/src",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/cores/esp32",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/dio_qspi/include",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/newlib/platform_include",
@@ -691,7 +699,6 @@
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/joltwallet__littlefs/include",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/fb_gfx/include",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/variants/esp32",
-                    "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/CameraTower",
                     "d:/GitHub_folder/Peripheral-Units-Lab/ESP_Controllers/ESP_Central/lib/RadioComm",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/ArduinoOTA/src",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/AsyncUDP/src",
@@ -735,7 +742,6 @@
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/WiFiProv/src",
-                    "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                     "C:/Users/Sami Al-homsi/.platformio/packages/framework-arduinoespressif32/libraries/Zigbee/src",
                     ""
                 ]
