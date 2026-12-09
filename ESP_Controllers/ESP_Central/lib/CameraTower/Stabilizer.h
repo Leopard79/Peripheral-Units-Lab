@@ -6,10 +6,10 @@
 #include <MPU6050_light.h>
 
 struct PIDAxis {
-    float kp = 0.5f;
-    float ki = 4.0f;
-    float kd = 0.02f;
-    float integral = 0.0f; // integral limit
+    float kp = 0.0f;
+    float ki = 0.0f;
+    float kd = 0.0f;
+    float integral = 0.0f;
 };
 
 struct MPUData {
@@ -64,21 +64,74 @@ public:
     float getRollServoAngle() const;
     MPUData getMPUData() const;
 
+    // ───────── إضافات التشخيص والمعايرة وإيقاف المحركين (النمط D) ─────────
+    // تشخيص الحساس
+    bool     isHealthy() const;
+    uint32_t getRecoveryCount() const;
+
+    // معايرة الجيروسكوب عند الطلب (غير حاجبة)
+    bool calibrateGyro();
+    bool isCalibrating() const;
+    bool lastCalibrationOk() const;
+
+    // إيقاف وتشغيل المحركين (النمط D)
+    void park();
+    bool isParked() const;
+    bool release();
+    bool resume();
+
 private:
+    enum class State : uint8_t {
+        ACTIVE = 0,
+        PARKING,
+        PARKED,
+        RELEASED
+    };
+
     // دوال داخلية مساعدة تُنفّذ في Stabilizer.cpp
     void readAndFilterIMU(float dt);
-    float computePID(PIDAxis &axis, float target, float current, float gyroRate, float dt, float maxOut);
-    void writeServoFloat(Servo &servo, float angleDeg, float minDeg, float maxDeg);
+    void seedAnglesFromAccel();
+    void runStabilization(float dt);
+    void stepParking(float dt);
+    void stepCalibration();
+    float computePID(PIDAxis &axis,
+                     float target,
+                     float current,
+                     float gyroRate,
+                     float dt,
+                     float minOut,
+                     float maxOut);
+    void writeServoFloat(Servo &servo, float angleDeg, float minDeg, float maxDeg, int &lastPulseUs);
+    bool pingMPU();
     bool checkMPUHealth();
     void recoverI2C();
+    bool attemptRecovery();
+    void handleSensorFailure(uint32_t nowMs);
 
     // حالة التشغيل والتوقيت
     bool _initialized = false;
     bool _enabled = true;
+    State _state = State::ACTIVE;
     uint32_t _lastUpdateUs = 0;
     uint32_t _updateIntervalUs = 5000; // 200Hz
     uint32_t _lastHealthMs = 0;
     static constexpr uint32_t HEALTH_CHECK_MS = 250;
+
+    // الصحة والاسترجاع بالتأخير التصاعدي
+    bool _mpuHealthy = false;
+    uint32_t _recoveryCount = 0;
+    uint32_t _lastRecoveryAttemptMs = 0;
+    uint8_t _recoveryBackoffIdx = 0;
+
+    // إزاحات الجيروسكوب المحفوظة وحالة المعايرة غير الحاجبة
+    float _gyroOffsetX = 0.0f;
+    float _gyroOffsetY = 0.0f;
+    float _gyroOffsetZ = 0.0f;
+    bool _calibrating = false;
+    bool _lastCalibrationOk = false;
+    uint16_t _calibCount = 0;
+    float _calibMean[3] = {0.0f, 0.0f, 0.0f};
+    float _calibM2[3]   = {0.0f, 0.0f, 0.0f};
 
     // الحساس والبيانات
     MPU6050 _mpu{Wire};
@@ -102,8 +155,10 @@ private:
     // المحركات والمتحكم
     Servo _pitchServo;
     Servo _rollServo;
-    PIDAxis _pitchPID;
-    PIDAxis _rollPID;
+
+    //                kp      ki      kd     integral
+    PIDAxis _pitchPID{0.30f, 13.00f, 0.010f, 0.0f};
+    PIDAxis _rollPID {0.12f,  4.50f, 0.005f, 0.0f};
 
     uint8_t _pitchPin;
     uint8_t _rollPin;
@@ -122,8 +177,11 @@ private:
     float _rollCenter = 98.0f;
     float _rollMin = 53.0f;
     float _rollMax = 143.0f;
-    float _deadband = 0.3f;
+    float _deadband = 0.9; //0.8f
 
     float _pitchServoAngle = _pitchCenter;
     float _rollServoAngle = _rollCenter;
+
+    int _lastPitchPulseUs = -1;
+    int _lastRollPulseUs  = -1;
 };
