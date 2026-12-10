@@ -121,6 +121,20 @@
       flex: 1;
     }
 
+    .hud-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .hud-col-primary,
+    .hud-col-secondary {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .squad-alert-banner {
       display: none;
       background: rgba(255, 23, 68, 0.22);
@@ -395,6 +409,17 @@
       margin-bottom: 6px;
     }
 
+    .live-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .live-media-col {
+      display: flex;
+      flex-direction: column;
+    }
+
     .media-box {
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -459,8 +484,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      margin-top: 8px;
     }
 
     .joy-base {
@@ -585,6 +610,153 @@
       font-size: 0.72rem;
       color: var(--text-main);
     }
+
+    /* =========================================================
+       LANDSCAPE / HORIZONTAL ORIENTATION ADAPTATION
+       ========================================================= */
+    @media (orientation: landscape) {
+      body {
+        padding: 8px 10px;
+      }
+
+      .hud-container {
+        max-width: 100%;
+        gap: 8px;
+      }
+
+      /* Top Bar: Header on the left + Mode Buttons on the right */
+      .top-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .header {
+        padding: 7px 12px;
+      }
+
+      .mode-panel {
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .mode-grid {
+        grid-template-columns: repeat(4, minmax(54px, 68px));
+        gap: 6px;
+      }
+
+      .mode-btn {
+        padding: 8px 6px;
+        font-size: 0.9rem;
+      }
+
+      .mode-feedback {
+        margin-top: 3px;
+        min-height: 12px;
+        font-size: 0.66rem;
+      }
+
+      /* Two-Column Tactical Workspace */
+      .hud-main {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 8px;
+        align-items: start;
+      }
+
+      .hud-col-primary,
+      .hud-col-secondary {
+        gap: 8px;
+      }
+
+      .panel {
+        padding: 9px 10px;
+      }
+
+      /* Live Feed + Joystick Side-by-Side (Ergonomic Dual-Thumb Layout) */
+      .live-body {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .live-media-col .media-box {
+        max-height: 46dvh;
+      }
+
+      .joystick-wrap {
+        padding: 0 6px;
+        min-width: 150px;
+      }
+
+      .joy-base {
+        width: 136px;
+        height: 136px;
+      }
+
+      .joy-thumb {
+        width: 46px;
+        height: 46px;
+        left: 45px;
+        top: 45px;
+      }
+
+      /* Compact Compass in Landscape */
+      .compass-panel {
+        padding: 10px 8px;
+      }
+
+      .compass-ring {
+        width: 176px;
+        height: 176px;
+      }
+
+      .pointer-wrapper {
+        padding-top: 20px;
+      }
+
+      .arrow-indicator {
+        border-left-width: 9px;
+        border-right-width: 9px;
+        border-bottom-width: 20px;
+      }
+
+      .compass-center {
+        padding: 4px 8px;
+        min-width: 82px;
+      }
+
+      .clock-readout {
+        font-size: 0.85rem;
+      }
+
+      /* Snapshot & Guard Banners */
+      #snapshot-panel .media-box {
+        max-height: 36dvh;
+      }
+
+      .guard-banner {
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .guard-banner .controls-row {
+        margin-top: 0;
+        min-width: 130px;
+      }
+
+      .action-btn {
+        padding: 10px 12px;
+        font-size: 0.84rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -600,109 +772,127 @@
   <div class="hud-container">
     <div id="squad-alert-banner" class="squad-alert-banner"></div>
 
-    <div class="header">
-      <div id="brand-title" class="brand">FALCON EYE // STANDBY</div>
-      <div class="header-right">
-        <span id="phase-badge" class="phase-pill hidden"></span>
-        <span id="link-badge" class="link-pill">POLLING</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="mode-grid">
-        <button type="button" class="mode-btn" data-mode="MODE_A" onclick="requestMode('MODE_A')">A</button>
-        <button type="button" class="mode-btn" data-mode="MODE_B" onclick="requestMode('MODE_B')">B</button>
-        <button type="button" class="mode-btn" data-mode="MODE_C" onclick="requestMode('MODE_C')">C</button>
-        <button type="button" class="mode-btn" data-mode="STANDBY" onclick="requestMode('STANDBY')">D</button>
-      </div>
-      <div id="mode-feedback" class="mode-feedback"></div>
-    </div>
-
-    <div id="status-panel" class="panel status-card alert-frame">
-      <div id="threat-title" class="threat-title">AREA CLEAR</div>
-      <div id="threat-sub" class="threat-sub">No active alert</div>
-    </div>
-
-    <div id="guard-lost-panel" class="panel guard-banner hidden">
-      <div class="guard-title lost">GUARD LOST</div>
-      <div class="controls-row">
-        <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
-      </div>
-    </div>
-
-    <div id="guarding-panel" class="panel guard-banner hidden">
-      <div class="guard-title">GUARDING</div>
-      <div class="controls-row">
-        <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
-      </div>
-    </div>
-
-    <div id="compass-panel" class="panel compass-panel alert-frame">
-      <div id="compass-ring" class="compass-ring">
-        <div id="pointer-wrapper" class="pointer-wrapper inactive">
-          <div class="arrow-indicator"></div>
-        </div>
-        <div class="compass-center">
-          <div id="clock-readout" class="clock-readout">—</div>
-          <div id="deg-readout" class="deg-readout">--°</div>
+    <div class="top-bar">
+      <div class="header">
+        <div id="brand-title" class="brand">FALCON EYE // STANDBY</div>
+        <div class="header-right">
+          <span id="phase-badge" class="phase-pill hidden"></span>
+          <span id="link-badge" class="link-pill">POLLING</span>
         </div>
       </div>
-    </div>
 
-    <div id="live-panel" class="panel hidden">
-      <div class="media-header">
-        <span>LIVE FEED</span>
-        <span id="stream-state">OFFLINE</span>
-      </div>
-      <div class="media-box">
-        <img id="live-img" alt="Live Stream" class="hidden" />
-        <div id="live-empty" class="media-empty">NO LIVE STREAM</div>
-      </div>
-
-      <div class="joystick-wrap">
-        <div id="joy-base" class="joy-base">
-          <div id="joy-thumb" class="joy-thumb"></div>
+      <div class="panel mode-panel">
+        <div class="mode-grid">
+          <button type="button" class="mode-btn" data-mode="MODE_A" onclick="requestMode('MODE_A')">A</button>
+          <button type="button" class="mode-btn" data-mode="MODE_B" onclick="requestMode('MODE_B')">B</button>
+          <button type="button" class="mode-btn" data-mode="MODE_C" onclick="requestMode('MODE_C')">C</button>
+          <button type="button" class="mode-btn" data-mode="STANDBY" onclick="requestMode('STANDBY')">D</button>
         </div>
-        <div id="joy-readout" class="joy-readout">PAN: 0.00 | TILT: 0.00</div>
-      </div>
-
-      <div id="aiming-actions" class="controls-row hidden">
-        <button type="button" class="action-btn primary" onclick="sendEvent('GUARD_CONFIRM', { preset: null })">OK</button>
-        <button type="button" class="action-btn" onclick="sendEvent('GUARD_CONFIRM', { preset: 'BACK' })">BACK 180°</button>
+        <div id="mode-feedback" class="mode-feedback"></div>
       </div>
     </div>
 
-    <div id="snapshot-panel" class="panel alert-frame">
-      <div class="media-header">
-        <span>SNAPSHOT</span>
-        <span id="snap-time">--:--:--</span>
-      </div>
-      <div class="media-box">
-        <img id="snap-img" alt="Snapshot" class="hidden" />
-        <div id="snap-empty" class="media-empty">NO SNAPSHOT</div>
-      </div>
-      <div id="snap-caption" class="snap-caption"></div>
-    </div>
+    <div class="hud-main">
+      <!-- Primary Tactical Column (Live Video, Joystick, Compass, Snapshots) -->
+      <div class="hud-col-primary">
+        <div id="live-panel" class="panel hidden">
+          <div class="media-header">
+            <span>LIVE FEED</span>
+            <span id="stream-state">OFFLINE</span>
+          </div>
+          <div class="live-body">
+            <div class="live-media-col">
+              <div class="media-box">
+                <img id="live-img" alt="Live Stream" class="hidden" />
+                <div id="live-empty" class="media-empty">NO LIVE STREAM</div>
+              </div>
+              <div id="aiming-actions" class="controls-row hidden">
+                <button type="button" class="action-btn primary" onclick="sendEvent('GUARD_CONFIRM', { preset: null })">OK</button>
+                <button type="button" class="action-btn" onclick="sendEvent('GUARD_CONFIRM', { preset: 'BACK' })">BACK 180°</button>
+              </div>
+            </div>
 
-    <div id="squad-panel" class="panel">
-      <div class="section-title">SQUAD</div>
-      <div id="squad-list" class="squad-list">
-        <div class="media-empty">No squad peers</div>
-      </div>
-    </div>
+            <div class="joystick-wrap">
+              <div id="joy-base" class="joy-base">
+                <div id="joy-thumb" class="joy-thumb"></div>
+              </div>
+              <div id="joy-readout" class="joy-readout">PAN: 0.00 | TILT: 0.00</div>
+            </div>
+          </div>
+        </div>
 
-    <div id="status-chips-panel" class="panel">
-      <div class="section-title">SYSTEM STATUS</div>
-      <div id="status-chips" class="chips-wrap">
-        <span class="media-empty">No extra status fields</span>
+        <div id="compass-panel" class="panel compass-panel alert-frame">
+          <div id="compass-ring" class="compass-ring">
+            <div id="pointer-wrapper" class="pointer-wrapper inactive">
+              <div class="arrow-indicator"></div>
+            </div>
+            <div class="compass-center">
+              <div id="clock-readout" class="clock-readout">—</div>
+              <div id="deg-readout" class="deg-readout">--°</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="snapshot-panel" class="panel alert-frame">
+          <div class="media-header">
+            <span>SNAPSHOT</span>
+            <span id="snap-time">--:--:--</span>
+          </div>
+          <div class="media-box">
+            <img id="snap-img" alt="Snapshot" class="hidden" />
+            <div id="snap-empty" class="media-empty">NO SNAPSHOT</div>
+          </div>
+          <div id="snap-caption" class="snap-caption"></div>
+        </div>
+      </div>
+
+      <!-- Secondary Telemetry & Actions Column (Threat Status, Guard Controls, Squad, System Chips) -->
+      <div class="hud-col-secondary">
+        <div id="status-panel" class="panel status-card alert-frame">
+          <div id="threat-title" class="threat-title">AREA CLEAR</div>
+          <div id="threat-sub" class="threat-sub">No active alert</div>
+        </div>
+
+        <div id="guard-lost-panel" class="panel guard-banner hidden">
+          <div class="guard-title lost">GUARD LOST</div>
+          <div class="controls-row">
+            <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
+          </div>
+        </div>
+
+        <div id="guarding-panel" class="panel guard-banner hidden">
+          <div class="guard-title">GUARDING</div>
+          <div class="controls-row">
+            <button type="button" class="action-btn primary" onclick="sendEvent('REAIM', {})">RE-AIM</button>
+          </div>
+        </div>
+
+        <div id="squad-panel" class="panel">
+          <div class="section-title">SQUAD</div>
+          <div id="squad-list" class="squad-list">
+            <div class="media-empty">No squad peers</div>
+          </div>
+        </div>
+
+        <div id="status-chips-panel" class="panel">
+          <div class="section-title">SYSTEM STATUS</div>
+          <div id="status-chips" class="chips-wrap">
+            <span class="media-empty">No extra status fields</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    (function buildClockDial() {
+    function getClockDialRadius() {
+      return window.matchMedia("(orientation: landscape)").matches ? 73 : 94;
+    }
+
+    function buildClockDial() {
       const ring = document.getElementById("compass-ring");
-      const radius = 94;
+      ring.querySelectorAll(".clock-num").forEach((el) => el.remove());
+      const radius = getClockDialRadius();
       for (let h = 1; h <= 12; h++) {
         const angleDeg = h * 30;
         const rad = (angleDeg - 90) * (Math.PI / 180);
@@ -714,7 +904,11 @@
         el.textContent = String(h);
         ring.appendChild(el);
       }
-    })();
+    }
+
+    buildClockDial();
+    window.addEventListener("resize", buildClockDial);
+    window.addEventListener("orientationchange", () => setTimeout(buildClockDial, 60));
 
     function enableNoSleepCanvas() {
       try {
@@ -1108,13 +1302,16 @@
       const thumb = document.getElementById("joy-thumb");
       const readout = document.getElementById("joy-readout");
 
-      const maxRadius = 50;
       const deadzone = 0.1;
 
       let activePointerId = null;
       let curPan = 0.0;
       let curTilt = 0.0;
       let sendTimer = null;
+
+      function getMaxRadius() {
+        return Math.max(20, (base.clientWidth - thumb.offsetWidth) / 2);
+      }
 
       function applyDeadzone(v) {
         if (Math.abs(v) < deadzone) return 0.0;
@@ -1134,6 +1331,7 @@
 
       function updateFromClientPos(clientX, clientY) {
         const rect = base.getBoundingClientRect();
+        const maxRadius = getMaxRadius();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         let dx = clientX - cx;
