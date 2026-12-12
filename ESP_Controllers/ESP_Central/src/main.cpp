@@ -2,11 +2,18 @@
 #include <ctype.h>
 #include <stdio.h>
 #include "Stabilizer.h"
+#include "Tracking.h"
 
 constexpr uint8_t PITCH_SERVO = 26;
 constexpr uint8_t ROLL_SERVO  = 25;
 constexpr uint8_t I2C_SDA     = 21;
 constexpr uint8_t I2C_SCL     = 22;
+
+constexpr uint8_t TILT_SERVO  = 27;
+constexpr uint8_t STEP_IN1    = 16;
+constexpr uint8_t STEP_IN2    = 17;
+constexpr uint8_t STEP_IN3    = 18;
+constexpr uint8_t STEP_IN4    = 19;
 
 
 Stabilizer stab(PITCH_SERVO, ROLL_SERVO, I2C_SDA, I2C_SCL);
