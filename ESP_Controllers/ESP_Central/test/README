@@ -1,11 +1,447 @@
+# مهمة قسم الصوت — مشروع «عين الصقر» (Falcon Eye)
 
-This directory is intended for PlatformIO Test Runner and project tests.
+## 1) ابدأ من هون: ثلاثة ملفات
+عليك تسليم **ثلاثة ملفات** بمجلد `main/`:
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+| الملف | الوصف | من يملكه |
+|---|---|---|
+| `voice_api.py` | **عقد الواجهة** (الدوال والأنواع). تنسخه **حرفياً** من القسم 4 | قائد الفريق |
+| `voice_phrases.py` | **عقد المحتوى** (الجمل، النغمات، الأوامر، المستويات). تنسخه **حرفياً** من القسم 5 | قائد الفريق |
+| `voice_system.py` | **الكود**: تنفيذ العقدين، مبني على `voice_system.py` الحالي | أنت |
 
-More information about PlatformIO Unit Testing:
-- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+**لا تعدّل العقدين** (لا نص ولا رقم ولا توقيع) بدون موافقة قائد الفريق. إذا رأيت مشكلة، اقترح علي.
+
+## 2) السياق
+مشروع مخبر الوحدات المحيطية (السنة الرابعة). نظام قابل للارتداء للجندي: كاميرا على منصة محركات فوق الخوذة، **لابتوب Windows (Python 3.13)** للرؤية والصوت، و**ESP32** للمنصة والراديو، وهاتف يعرض الحالة.
+
+**الأنماط:** A (كشف درون)، B (حارس صامت للنقاط العمياء)، C (منظار)، D (سكون).
+
+**قسمك** هو **الصوت بالكامل**: نطق التنبيهات للجندي بالسماعة، النغمات، واستقبال أوامره الصوتية بالمايك. **أوفلاين بالكامل** (Vosk إنجليزي + محرك نطق محلي).
+
+## 3) تقسيم المسؤوليات (أهم فكرة)
+
+**الآلية عندك:** تشغيل، طابور، أولويات، قطع، انتهاء صلاحية، استبدال، كتم المايك، الأعطال.
+**السياسة عند `main.py` (قائد الفريق):** *متى* نُنبّه، مدة النغمة، تكرار الكلام، ومنع التكرار والإزعاج.
+
+**إذاً لا تضع أي "ذكاء" بالتنبيه:** لا cooldown، ولا حساب "هل تغيّر الاتجاه"، ولا قرار عدم التكرار. `main` يستدعيك بما يريد وتنفّذ بدقة.
+
+**قواعد الصوت (إلزامية):**
+- **الصوت لا ينطق شيئاً من تلقاء نفسه أبداً.** كل صوت يأتي من `announce()`. حتى تأكيد الأوامر الصوتية الذي كان تلقائياً بالكود القديم **يُحذف**.
+- **الصوت لا يقرأ الكيبورد** (زر الطوارئ ينتقل لـ`main`).
+- **الصوت لا يعرف الزوايا ولا الأنماط.** يستقبل رقم الساعة (1..12) جاهزاً.
+
+## 4) الملف الأول: `voice_api.py` (انسخه حرفياً)
+
+```python
+# main/voice_api.py — عقد الواجهة v1 (توقيعات وأنواع فقط، التنفيذ بـ voice_system.py)
+# القاعدة: يُضاف ولا يُحذف/يُغيَّر شي قائم بدون موافقة الطرفين.
+from dataclasses import dataclass
+from enum import Enum, IntEnum
+from typing import Callable, Optional
+
+from voice_phrases import Tone, PhraseID, CommandID
+
+API_VERSION = 1
+
+
+class Priority(IntEnum):
+    LOW = 0          # معلومة غير مستعجلة
+    NORMAL = 1       # ردود الاستعلام وتأكيد الأنماط
+    HIGH = 2         # تنبيهات تكتيكية، أعطال
+    CRITICAL = 3     # خطر مباشر (درون جديد)
+
+
+class VoiceEventType(str, Enum):
+    READY = "READY"                       # كل شي جاهز (الموديل + تجهيز الجمل)
+    COMMAND = "COMMAND"                   # أمر صوتي معتمد
+    MESSAGE_DONE = "MESSAGE_DONE"         # رسالة انتهت (أو انقطعت: interrupted)
+    MESSAGE_DROPPED = "MESSAGE_DROPPED"   # رسالة ما نُطقت (reason)
+    FAULT = "FAULT"                       # عطل: reason = "MIC" | "TTS" | "AUDIO_OUT" | "MODEL"
+    FAULT_CLEARED = "FAULT_CLEARED"       # عاد العطل لطبيعته (نفس reason)
+
+
+@dataclass(frozen=True)
+class VoiceEvent:
+    type: VoiceEventType
+    timestamp: float                      # time.time()
+    command: Optional[CommandID] = None   # COMMAND
+    confidence: Optional[float] = None    # COMMAND، 0..1
+    msg_id: Optional[int] = None          # MESSAGE_DONE / MESSAGE_DROPPED
+    reason: Optional[str] = None          # DROPPED: "EXPIRED"|"REPLACED"|"CANCELLED"|"DISABLED"|"QUEUE_FULL"|"BAD_ARGS"
+                                          # FAULT / FAULT_CLEARED: انظر أعلاه
+    started_at: Optional[float] = None    # MESSAGE_DONE: لحظة بدء أول عينة صوت
+    ended_at: Optional[float] = None      # MESSAGE_DONE: لحظة النهاية
+    interrupted: bool = False             # MESSAGE_DONE: قُطعت بأولوية أعلى أو cancel
+
+
+@dataclass
+class VoiceConfig:
+    model_path: str = "model_en"          # مجلد موديل Vosk الإنجليزي
+    input_device: Optional[str] = None    # اسم أو رقم جهاز المايك، None = الافتراضي
+    output_device: Optional[str] = None   # None = الافتراضي
+    cache_dir: str = "voice_cache"        # تخزين الجمل المجهّزة
+    backend: str = "auto"                 # "auto" | "null" (null = بدون صوت حقيقي، للاختبار)
+    enable_listening: bool = True         # تشغيل التعرف على الأوامر
+
+
+@dataclass(frozen=True)
+class VoiceState:
+    ready: bool
+    enabled: bool                         # False بعد set_enabled(False)
+    listening: bool
+    speaking: bool                        # في صوت جاري الآن
+    current_msg_id: Optional[int]
+    current_priority: Optional[Priority]
+    queued: int                           # عدد الرسائل المعلّقة
+    mic_ok: bool
+    tts_ok: bool
+    audio_ok: bool
+    backend: str                          # "real" | "null"
+
+
+@dataclass(frozen=True)
+class VoiceStats:                         # الحقول تُضاف بالنهاية فقط
+    announced: int
+    played: int
+    dropped_expired: int
+    dropped_replaced: int
+    dropped_cancelled: int
+    dropped_disabled: int
+    dropped_queue_full: int
+    dropped_bad_args: int
+    preempted: int
+    max_queue_wait_ms: float
+    commands_accepted: int
+    commands_rejected: int                # ثقة منخفضة / بدون كلمة التنبيه المطلوبة / مكرر
+    faults: int
+
+
+@dataclass(frozen=True)
+class AudioDevice:
+    index: int
+    name: str
+    is_input: bool
+    is_output: bool
+
+
+# ───────── تشغيل ─────────
+def start(on_event: Callable[[VoiceEvent], None], config: Optional[VoiceConfig] = None) -> bool: ...
+def stop() -> None: ...
+
+# ───────── الكلام والنغمات (قلب العقد) ─────────
+def announce(*,
+             phrase: Optional[PhraseID] = None,
+             args: Optional[dict] = None,        # {"clock": 2} / {"ids": [1, 3]} / {"hour": 16, "minute": 15} / {"mode": "alpha", "peers": 2}
+             tone: Optional[Tone] = None,
+             tone_ms: Optional[int] = None,      # None = الافتراضي من voice_phrases
+             volume: Optional[float] = None,     # 0..1 للنغمة فقط. None = الافتراضي
+             priority: Priority = Priority.NORMAL,
+             interrupt: bool = False,
+             ttl_ms: int = 3000,
+             key: Optional[str] = None,
+             repeat: int = 1,
+             gap_ms: int = 350) -> Optional[int]: ...
+
+def cancel(msg_id: int) -> bool: ...
+def cancel_all(max_priority: Optional[Priority] = None) -> int: ...
+
+# ───────── تحكم ─────────
+def set_enabled(enabled: bool) -> None: ...
+def set_master_volume(volume: float) -> None: ...
+def set_listening(enabled: bool) -> None: ...
+
+# ───────── استعلام ─────────
+def is_busy() -> bool: ...
+def get_state() -> VoiceState: ...
+def get_stats() -> VoiceStats: ...
+def list_audio_devices() -> list[AudioDevice]: ...
+```
+
+## 5) الملف الثاني: `voice_phrases.py` (انسخه حرفياً)
+
+```python
+# main/voice_phrases.py — عقد المحتوى v1 (يملكه قائد الفريق)
+# مسؤول الصوت ينفّذ ولا يغيّر نصاً أو رقماً هنا بدون موافقة قائد الفريق.
+# القاعدة: يُضاف ولا يُحذف/يُغيَّر شي قائم بدون موافقة الطرفين.
+from enum import Enum
+
+PHRASES_VERSION = 1
+
+
+class Tone(str, Enum):
+    ALERT_HIGH = "ALERT_HIGH"     # خطر مباشر
+    ALERT_LOW = "ALERT_LOW"       # تنبيه هادئ (النمط B)
+    NOTICE = "NOTICE"             # إشعار قصير (تنبيه فرقة)
+    CLEAR = "CLEAR"               # انتهى الخطر
+    CONFIRM = "CONFIRM"           # تأكيد
+    ERROR = "ERROR"               # عطل
+
+
+class PhraseID(str, Enum):
+    DRONE = "DRONE"
+    PERSON = "PERSON"
+    SQUAD_DRONE = "SQUAD_DRONE"
+    MODE_ALPHA = "MODE_ALPHA"
+    MODE_BRAVO = "MODE_BRAVO"
+    MODE_CHARLIE = "MODE_CHARLIE"
+    STANDBY = "STANDBY"
+    NOT_AVAILABLE = "NOT_AVAILABLE"
+    TIME = "TIME"
+    STATUS = "STATUS"
+    GUARD_LOST = "GUARD_LOST"
+    LINK_LOST = "LINK_LOST"
+    CAMERA_FAULT = "CAMERA_FAULT"
+    SENSOR_FAULT = "SENSOR_FAULT"
+    MUTED = "MUTED"
+    RESUMED = "RESUMED"
+    READY = "READY"
+
+
+class CommandID(str, Enum):
+    SET_MODE_A = "SET_MODE_A"
+    SET_MODE_B = "SET_MODE_B"
+    SET_MODE_C = "SET_MODE_C"
+    SET_MODE_D = "SET_MODE_D"
+    QUERY_TIME = "QUERY_TIME"
+    QUERY_STATUS = "QUERY_STATUS"
+    # أوامر جديدة تُضاف هنا فقط
+
+
+# ───────── النغمات ─────────
+# pattern: قائمة (تردد Hz, مدة ms). التردد 0 = صمت.
+# duration_ms من main = المجموع المطلوب: كرّر الدورة كاملة round(duration/cycle) مرة (حد أدنى 1)،
+# مع fade-in/out بمدة 8ms لمنع الطقطقة. volume: 0..1 (قبل المستوى الرئيسي).
+TONE_SPECS = {
+    Tone.ALERT_HIGH: {"pattern": [(1000, 110), (0, 40), (1500, 110), (0, 40)], "default_ms": 300, "volume": 0.85},
+    Tone.ALERT_LOW:  {"pattern": [(320, 120), (0, 60), (320, 120)],            "default_ms": 300, "volume": 0.35},
+    Tone.NOTICE:     {"pattern": [(880, 150)],                                  "default_ms": 150, "volume": 0.60},
+    Tone.CLEAR:      {"pattern": [(700, 120), (500, 160)],                      "default_ms": 280, "volume": 0.40},
+    Tone.CONFIRM:    {"pattern": [(1200, 80)],                                  "default_ms": 80,  "volume": 0.50},
+    Tone.ERROR:      {"pattern": [(400, 100), (0, 60), (400, 100), (0, 60), (400, 100)], "default_ms": 420, "volume": 0.60},
+}
+
+TONE_TO_SPEECH_GAP_MS = 120     # فاصل بين النغمة والكلام داخل رسالة واحدة
+
+# ───────── النطق ─────────
+TTS_RATE_WPM = 150              # بطيء ومفهوم بالضجيج
+SENTENCE_GAP_MS = 250           # صمت عند كل نقطة "." داخل الجملة
+
+# أسماء الساعات. PRONUNCIATION_OVERRIDES للتجربة لاحقاً (مثلاً {5: "fife", 9: "niner"})
+CLOCK_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+               7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+PRONUNCIATION_OVERRIDES = {}    # فارغ افتراضياً
+
+# قوالب الجمل. الحقول بين {} تُملأ من args. لا تضف أو تحذف علامات الترقيم: هي التي تصنع الوقفات.
+PHRASES = {
+    PhraseID.DRONE:         "Drone. {clock} o'clock.",
+    PhraseID.PERSON:        "Person. {clock} o'clock.",
+    PhraseID.SQUAD_DRONE:   "{who}. Drone.",
+    PhraseID.MODE_ALPHA:    "Mode alpha.",
+    PhraseID.MODE_BRAVO:    "Mode bravo.",
+    PhraseID.MODE_CHARLIE:  "Mode charlie.",
+    PhraseID.STANDBY:       "Standby.",
+    PhraseID.NOT_AVAILABLE: "Not available.",
+    PhraseID.TIME:          "Time. {time}.",
+    PhraseID.STATUS:        "{mode_phrase} {squad_phrase}",
+    PhraseID.GUARD_LOST:    "Guard lost.",
+    PhraseID.LINK_LOST:     "Link lost.",
+    PhraseID.CAMERA_FAULT:  "Camera fault.",
+    PhraseID.SENSOR_FAULT:  "Sensor fault.",
+    PhraseID.MUTED:         "Muted.",
+    PhraseID.RESUMED:       "Resumed.",
+    PhraseID.READY:         "Falcon ready.",
+}
+
+# الحقول المطلوبة بـargs لكل جملة (غير المذكورة: بدون args). نقص أو قيمة غير صالحة = MESSAGE_DROPPED(BAD_ARGS)
+PHRASE_ARGS = {
+    PhraseID.DRONE:       ("clock",),            # int من 1 إلى 12
+    PhraseID.PERSON:      ("clock",),
+    PhraseID.SQUAD_DRONE: ("ids",),              # list[int] أرقام جنود 1..250
+    PhraseID.TIME:        ("hour", "minute"),    # 0..23 و 0..59
+    PhraseID.STATUS:      ("mode", "peers"),     # mode: "alpha"|"bravo"|"charlie"|"standby" ، peers: int >= 0
+}
+
+# قواعد بناء الحقول المركّبة (أرقام تُنطق بالإنجليزية الكاملة، بدون مكتبات خارجية):
+#  who (SQUAD_DRONE):  ids مرتبة تصاعدياً بدون تكرار
+#       1 جندي  → "Soldier three"
+#       2       → "Soldiers one and three"
+#       3       → "Soldiers one, three, and five"
+#       4 أو أكثر → "Several soldiers"
+#  time (TIME): نظام 24 ساعة عسكري، أربعة أرقام
+#       16:15 → "sixteen fifteen"     16:05 → "sixteen oh five"      16:00 → "sixteen hundred"
+#       08:30 → "zero eight thirty"   00:10 → "zero zero ten"        12:00 → "twelve hundred"
+#  mode_phrase (STATUS): "alpha"→"Mode alpha." ، "bravo"→"Mode bravo." ، "charlie"→"Mode charlie." ، "standby"→"Standby."
+#  squad_phrase (STATUS): peers=0 → "Squad offline."   peers=2 → "Squad two online."   peers=1 → "Squad one online."
+#  clock: CLOCK_WORDS[clock] (أو PRONUNCIATION_OVERRIDES إن وُجد)
+
+# ───────── المستويات والتوقيتات ─────────
+SPEECH_TARGET_RMS_DBFS = -18.0  # طبّع كل الجمل لنفس القوة
+PEAK_LIMIT_DBFS = -1.0
+MASTER_VOLUME_DEFAULT = 0.8     # 0..1
+MASTER_VOLUME_MAX = 1.0
+MIC_MUTE_TAIL_MS = 300          # كتم المايك أثناء أي صوت وبعده بهالمدة
+QUEUE_MAX_PENDING = 16
+
+# ───────── الأوامر الصوتية ─────────
+WAKE_WORD = "falcon"
+MIN_CONFIDENCE = 0.75           # متوسط ثقة الكلمات (يُضبط بالاختبار)
+COMMAND_COOLDOWN_MS = 1500      # تجاهل نفس الأمر إذا تكرر خلال هالمدة
+
+COMMANDS = {
+    CommandID.SET_MODE_A:   {"phrases": ("mode alpha",),   "needs_wake_word": False},
+    CommandID.SET_MODE_B:   {"phrases": ("mode bravo",),   "needs_wake_word": False},
+    CommandID.SET_MODE_C:   {"phrases": ("mode charlie",), "needs_wake_word": False},
+    CommandID.SET_MODE_D:   {"phrases": ("standby",),      "needs_wake_word": True},   # إطفاء الحماية بالغلط خطر
+    CommandID.QUERY_TIME:   {"phrases": ("time",),         "needs_wake_word": False},
+    CommandID.QUERY_STATUS: {"phrases": ("status",),       "needs_wake_word": False},
+}
+```
+
+## 6) وظيفة كل دالة ولماذا نحتاجها
+
+| الدالة | وظيفتها | ليش نحتاجها |
+|---|---|---|
+| `start(on_event, config)` | تشغّل خيط الصوت وترجع فوراً. `True` إذا انطلق الخيط (حتى لو عطل جزء). تحميل الموديل وتجهيز الجمل بالخلفية، ثم حدث `READY` | `main` ما بيستنى ثواني التحميل، ويعرف متى جاهز |
+| `stop()` | إيقاف نظيف: يقطع الصوت، يغلق المايك والمحرك، وينهي الخيط | للاختبارات وإغلاق البرنامج |
+| `announce(...)` | **الدالة الأساسية.** رسالة = [نغمة] ثم [جملة × repeat]. ترجع `msg_id` أو `None` إذا رُفضت (وتصدر `MESSAGE_DROPPED`) | `main` يتحكم بكل شي: ما ينطق، متى، مدة النغمة، الأولوية، التكرار |
+| `cancel(msg_id)` | يلغي رسالة (معلقة أو جارية) | لما الحالة تتغير (مثلاً الدرون راح) |
+| `cancel_all(max_priority)` | يلغي كل الرسائل بأولوية ≤ max_priority (`None` = الكل) ويرجع العدد | تغيير النمط، أو تنظيف الطابور |
+| `set_enabled(False/True)` | **كتم طوارئ فوري:** يقطع الصوت، يلغي الطابور، ويرفض `announce` (DISABLED) حتى يعود. المايك يتوقف | زر الطوارئ بـ`main` |
+| `set_master_volume(v)` | مستوى عام 0..1، بحد أقصى `MASTER_VOLUME_MAX` | حماية السمع وضبط حسب الضجيج |
+| `set_listening(on)` | تشغيل/إيقاف التعرف على الأوامر (النطق يبقى) | وضع خاص أو عطل |
+| `is_busy()` | في صوت جاري أو معلّق؟ | `main` يقرر قبل إرسال رسائل غير ضرورية |
+| `get_state()` | لقطة حالة (جاهز، يتكلم، الطابور، أعطال) | عرض على الجوال والتشخيص |
+| `get_stats()` | عدّادات (مشغّل، مُسقَط حسب السبب، أوامر مقبولة/مرفوضة، أعطال) | أرقام للتقييم وكشف المشاكل |
+| `list_audio_devices()` | قائمة أجهزة الصوت | اختيار الأجهزة الصح (سماعة الخوذة بدل سماعة اللابتوب) |
+
+### معاني معاملات `announce`
+- `phrase` + `args`: الجملة من `PHRASES`. `phrase=None` = نغمة فقط. `tone=None` = كلام فقط. كلاهما `None` = رفض (BAD_ARGS).
+- `tone_ms` / `volume`: مدة النغمة ومستواها (يتحكم بها `main`).
+- `priority`: `LOW..CRITICAL`.
+- `interrupt`: **مسموح بقطع الجاري فقط** إذا `priority` الجديدة ≥ أولوية الجاري. الأدنى لا يقطع الأعلى أبداً.
+- `ttl_ms`: إذا ما بدأ النطق خلال هالمدة (من لحظة الاستدعاء) تُسقط (EXPIRED). **بعد البدء ما في انتهاء.**
+- `key`: إذا في رسالة معلّقة (لم تبدأ) بنفس المفتاح تُستبدل بالجديدة (REPLACED). لا تؤثر على الجارية.
+- `repeat`: كم مرة تُنطق الجملة (النغمة مرة واحدة فقط)، بينها `gap_ms`.
+
+## 7) السلوك الدقيق (ملزم)
+
+### الطابور والتشغيل
+- **رسالة واحدة تُشغَّل بكل لحظة** (لا خلط ولا تداخل). الترتيب: أعلى أولوية أولاً، ثم الأقدم.
+- القطع (`interrupt`): يوقف الصوت الجاري فوراً (< 50ms). الجاري المقطوع يصدر `MESSAGE_DONE(interrupted=True)` ولا تُنطق بقية التكرارات.
+- الطابور حتى `QUEUE_MAX_PENDING`. عند الامتلاء: أسقط **أدنى أولوية ثم الأقدم** (QUEUE_FULL).
+- **نغمة + جملة = رسالة واحدة** (ما بينقطع بينهما برسالة ثانية).
+- `announce` ترجع بأقل من **1ms** (لا حجب). كل الدوال العامة آمنة للخيوط.
+- الـcallback `on_event` يُستدعى من خيط الصوت، **ولا يجب أن يحجب**. `main` سيضع الحدث بطابور فقط.
+
+### التوليد والجودة
+- **النغمات:** تُولَّد بالذاكرة من `TONE_SPECS` حسب `tone_ms` (احتفظ بها مخزنة مؤقتاً بمفتاح (tone, tone_ms)). بدء النغمة **≤ 50ms** من `announce`.
+- **الجمل الثابتة** (كل جملة ببدائلها: 12 ساعة لـDRONE وPERSON، وبدون args): **تُجهَّز مسبقاً عند `start`** وتُخزَّن ملفات WAV بـ`cache_dir`، مفتاحها hash(النص + السرعة + اسم الصوت + `PHRASES_VERSION` + اسم المحرك). التشغيل الأول قد يأخذ ثواني، والثاني أقل من ثانية.
+- **الجمل الديناميكية** (`TIME`, `STATUS`, `SQUAD_DRONE`): تُركَّب وقت الطلب بنفس المحرك (وتُخزَّن بالـ cache إذا تكررت).
+- **التطبيع:** كل جملة جاهزة تُطبَّع إلى `SPEECH_TARGET_RMS_DBFS` مع `PEAK_LIMIT_DBFS` (numpy). نفس مستوى كل الجمل.
+- **الوقفات:** `SENTENCE_GAP_MS` صمت عند كل "." داخل الجملة، و`TONE_TO_SPEECH_GAP_MS` بين النغمة والكلام.
+- **المستوى:** المستوى النهائي = `master × (volume للنغمة | 1 للكلام)`، بحد `MASTER_VOLUME_MAX`.
+- **محرك النطق (Windows):** يُنشأ ويُستخدم **من خيط واحد فقط** (خيط الصوت). لا تستدعيه من أي خيط آخر. إذا استخدمت COM استدعِ `CoInitialize` بذاك الخيط. وكل أخطاء النطق تُلتقط (TTS FAULT) ولا تُسقط الخيط.
+- **طبقة فصل:** اكتب محرك النطق خلف واجهة صغيرة (`TTSBackend.synthesize(text) -> wav`) حتى ننقل لـRaspberry (espeak-ng) لاحقاً بدون تعديل الباقي.
+
+### المايك والأوامر
+- **كتم المايك:** أثناء أي صوت وبعده بـ`MIC_MUTE_TAIL_MS`: **تجاهل صوت المايك وصفّر المُتعرِّف** (Reset). لا يجب أن يلتقط الصوت صدى نفسه أبداً.
+- **قاموس Vosk:** مُولَّد من `COMMANDS` + `WAKE_WORD` + `[unk]` (لا تكتب كلمات يدوياً). **تأكد أن كل كلمة موجودة بمعجم الموديل** (لا تحذيرات OOV).
+- **القبول:** `SetWords(True)`، ومتوسط ثقة الكلمات ≥ `MIN_CONFIDENCE`. الأمر الذي `needs_wake_word=True` يُقبل **فقط** إذا سبقته `WAKE_WORD` (مثل "falcon standby"). نفس الأمر خلال `COMMAND_COOLDOWN_MS` يُتجاهل.
+- **المقبول:** يصدر `COMMAND(command, confidence)`. **المرفوض:** صامت (يزيد `commands_rejected` فقط). **لا يوجد أي رد صوتي تلقائي.**
+- **التأخير:** من انتهاء كلام الجندي إلى `COMMAND` ≤ 1 ثانية.
+
+### الأعطال (لا شي يوقف النظام)
+- **موديل Vosk ناقص:** `FAULT("MODEL")`، تُعطَّل الأوامر، **ويبقى النطق شغالاً**. **ممنوع `sys.exit`** (الكود القديم يفعلها).
+- **لا مايك أو سقط:** `FAULT("MIC")`، النطق يستمر. أعد المحاولة كل 5 ثواني، وعند النجاح `FAULT_CLEARED("MIC")`.
+- **لا سماعة أو سقطت:** `FAULT("AUDIO_OUT")` + استخدم `null backend` حتى لا يعلق شي، وأعد المحاولة كل 5 ثواني.
+- **عطل النطق:** `FAULT("TTS")`: النغمات والجمل المخزنة تعمل، والديناميكية تُسقَط.
+- **`backend="null"`:** لا صوت حقيقي، يطبع الرسائل ويصدر الأحداث بنفس التوقيتات التقريبية. لاستخدام باقي الفريق بدون سماعات.
+- **`set_enabled(False)`** يقطع الصوت خلال < 50ms.
+
+### ما يُحذف أو يُنقل من الكود الحالي
+| بالكود الحالي | القرار |
+|---|---|
+| `on_voice_message_received` ينطق تأكيداً تلقائياً | **يُحذف** (الصوت ما ينطق وحده) |
+| `check_keyboard_emergency` / `msvcrt` / `toggle_emergency_power` | **يُحذف** (ينتقل لـ`main` ويستدعي `set_enabled`) |
+| `sys.exit(1)` عند غياب الموديل | **يُحذف** (FAULT بدل الخروج) |
+| `soldier_vitals` و`update_vitals_from_main` و`QUERY_VITALS` | **يُحذف** (لا حساسات حيوية بالمشروع) |
+| `send_audio_warning` / `activate_mode_from_main` | **يُستبدل** بـ`announce` |
+| `INTENT_MAPPER` والعبارات المكتوبة يدوياً | **يُستبدل** بـ`COMMANDS` من `voice_phrases.py` |
+| `SOUND_EFFECTS` الثابتة | **يُستبدل** بتوليد parametric من `TONE_SPECS` |
+| متغيرات عامة (`system_running`...) | **تُدمج** بحالة داخلية محمية بقفل |
+| `pygame.mixer.pre_init(44100, -16, 1, 512)` | **يبقى** (زمن بدء منخفض) |
+| طباعة التيرمنال | خلف `VOICE_DEBUG` فقط |
+
+## 8) كيف سيستخدمك `main.py` (للعلم، السياسة ليست عندك)
+
+```python
+import queue, voice_api as va
+from voice_api import Priority
+from voice_phrases import Tone, PhraseID
+
+events = queue.Queue()
+va.start(events.put)                       # الكولباك: بس حط الحدث بالطابور
+
+# درون جديد (A)
+va.announce(tone=Tone.ALERT_HIGH, tone_ms=300, phrase=PhraseID.DRONE, args={"clock": 2},
+            priority=Priority.CRITICAL, interrupt=True, ttl_ms=1500, key="drone", repeat=2)
+
+# تحديث الاتجاه (يصدر بقرار main فقط): بدون نغمة، يستبدل المعلّق
+va.announce(phrase=PhraseID.DRONE, args={"clock": 5},
+            priority=Priority.HIGH, ttl_ms=1000, key="drone")
+
+# ضاع الدرون: نغمة فقط
+va.announce(tone=Tone.CLEAR, priority=Priority.NORMAL, ttl_ms=1500, key="drone")
+
+# شخص بالنقطة العمياء (B)
+va.announce(tone=Tone.ALERT_LOW, volume=0.35, phrase=PhraseID.PERSON, args={"clock": 6},
+            priority=Priority.HIGH, ttl_ms=1500, key="person")
+
+# تنبيه جندي
+va.announce(tone=Tone.NOTICE, phrase=PhraseID.SQUAD_DRONE, args={"ids": [3]},
+            priority=Priority.HIGH, ttl_ms=3000, key="squad")
+
+# تأكيد نمط، استعلام، طوارئ
+va.announce(tone=Tone.CONFIRM, phrase=PhraseID.MODE_ALPHA, priority=Priority.NORMAL, ttl_ms=2000, key="mode")
+va.set_enabled(False)                      # زر الطوارئ
+```
+**المطلوب منك آلياً فقط.** مثلاً: `ttl_ms` و`key` و`interrupt` و`repeat` تُنفَّذ بدقة كما تُعطى.
+
+## 9) قواعد التطوير المستقبلي
+1. **جملة جديدة** ← قيمة بـ`PhraseID` + قالب بـ`PHRASES` (+ `PHRASE_ARGS` إن لزم). **بقرار قائد الفريق فقط** (ملف المحتوى ملكه).
+2. **نغمة جديدة** ← `Tone` + `TONE_SPECS`.
+3. **أمر جديد** ← `CommandID` + `COMMANDS`.
+4. **حقل جديد بالأحداث أو الإحصاءات** ← بالنهاية فقط وبقيمة افتراضية.
+5. **دالة جديدة** ← تُضاف. **ممنوع** تغيير توقيع أو سلوك دالة قائمة.
+6. **التفاصيل الداخلية** (المحرك، الطابور، الـcache) ملكك، تغيّرها طالما العقد ثابت.
+7. **ممنوع تعديل `voice_api.py` و`voice_phrases.py`** بدون موافقة قائد الفريق.
+
+## 10) المراحل
+1. **هيكل (stub):** الملفات الثلاثة تترجم و`announce` تطبع فقط (`null backend`). **ارفعه بأسرع وقت** حتى يبني `main` فوقه.
+2. النغمات + التشغيل + الطابور (أولويات، قطع، ttl، key، repeat) + `set_enabled`.
+3. تجهيز الجمل مسبقاً + التطبيع + الـcache + الجمل الديناميكية.
+4. المايك والأوامر (Vosk، ثقة، كلمة التنبيه، cooldown) + كتم المايك.
+5. الأعطال + `null backend` + `get_state/get_stats` + `list_audio_devices`.
+6. الاختبارات + `README.md`.
+
+## 11) اختبارات القبول
+1. `announce` تُستدعى 1000 مرة: **أقصى زمن < 1ms**.
+2. نغمة: بدء الصوت ≤ **50ms**. جملة مجهزة: ≤ **80ms** (قِسها بـ`started_at`).
+3. 10 رسائل متنوعة الأولويات متتابعة: الترتيب والقطع صحيحان (CRITICAL يقطع، ولا الأدنى يقطع الأعلى).
+4. `ttl_ms`: رسالة بـttl قصير خلف رسالة طويلة ← `DROPPED(EXPIRED)`. وبعد البدء لا انتهاء.
+5. `key`: إرسال 5 رسائل بنفس المفتاح بسرعة ← تُنطق الجارية + الأخيرة فقط، والباقي `REPLACED`.
+6. `cancel_all` و`set_enabled(False)`: الصمت خلال < **50ms**.
+7. **كتم المايك:** شغّل صافرة + جملة 50 مرة والمايك مفتوح: **صفر** أحداث `COMMAND` من صوته.
+8. **دقة الأوامر:** كل أمر 20 مرة بهدوء ≥ **95%**. وبضجيج خلفية مسجل (~70dB عبر سماعة) ≥ **80%**. و**10 دقائق** كلام وضجيج عادي: **صفر** تغيير نمط خاطئ.
+9. "standby" بدون "falcon" ← **مرفوض**. و"falcon standby" ← مقبول.
+10. **كل كلمات القاموس موجودة بمعجم الموديل** (لا OOV).
+11. **الأعطال:** نزع المايك/السماعة، موديل ناقص، ومحرك نطق معطل ← أحداث `FAULT` الصحيحة، النظام يكمل، `FAULT_CLEARED` عند العودة.
+12. **اختبار 30 دقيقة:** `announce` كل ثانيتين: الذاكرة والخيوط مستقرة، بدون deadlock.
+13. **الـcache:** زمن `start` أول مرة مقابل ثاني مرة (سجّل الرقمين).
+14. **وضوح بالضجيج (اختبار سمعي):** جمل DRONE لكل الساعات الـ12 مع ضجيج عند SNR ≈ 0dB على 3 أشخاص، بالنطق العادي وبـ`PRONUNCIATION_OVERRIDES` ({5:"fife", 9:"niner"}). سجّل نسبة الفهم لكل رقم وأرسل النتيجة لقرار قائد الفريق.
+15. **`null backend`:** كل الاختبارات 1 و3 و4 و5 و6 تعمل بدون أجهزة صوت.
+
+## 12) ما أريده عند التسليم
+- **الملفات الثلاثة** + جدول نتائج الاختبارات (الأرقام).
+- `README.md`: التركيب، الاعتماديات، اختيار الأجهزة، حجم الـcache، الحدود المعروفة.
+- **ردّ على هالنقاط:** (1) أي محرك نطق استخدمت وكم زمن `start`؟ (2) هل واجهت مشكلة خيوط/COM؟ (3) نتيجة اختبار OOV. (4) أي ملاحظة على العقدين: **اقترحها علي ولا تعدّلها بنفسك.**
