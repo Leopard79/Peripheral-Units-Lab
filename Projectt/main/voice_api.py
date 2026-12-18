@@ -1,5 +1,3 @@
-# main/voice_api.py — عقد الواجهة v1 (توقيعات وأنواع فقط، التنفيذ بـ voice_system.py)
-# القاعدة: يُضاف ولا يُحذف/يُغيَّر شي قائم بدون موافقة الطرفين.
 from dataclasses import dataclass
 from enum import Enum, IntEnum
 from typing import Callable, Optional
