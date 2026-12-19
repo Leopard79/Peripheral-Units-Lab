@@ -656,6 +656,27 @@ void Stabilizer::resetIntegrals() {
     _rollPID.integral  = 0.0f;
 }
 
+
+void Stabilizer::printConfig(Print &out) {
+    // قراءة سجل DLPF من الحساس نفسه (0x1A)
+    uint8_t dlpf = 0xFF;
+    Wire.beginTransmission(MPU_ADDR);
+    Wire.write(0x1A);
+    if (Wire.endTransmission(false) == 0 &&
+        Wire.requestFrom(MPU_ADDR, static_cast<uint8_t>(1)) == 1) {
+        dlpf = Wire.read() & 0x07;
+    }
+
+    out.println("===== Stabilizer config =====");
+    out.printf("loop rate   : %.1f Hz\n", 1000000.0f / _updateIntervalUs);
+    out.printf("DLPF_CFG    : 0x%02X\n", dlpf);
+    out.printf("pitch PID   : Kp=%.3f Ki=%.2f Kd=%.4f\n", _pitchPID.kp, _pitchPID.ki, _pitchPID.kd);
+    out.printf("roll  PID   : Kp=%.3f Ki=%.2f Kd=%.4f\n", _rollPID.kp, _rollPID.ki, _rollPID.kd);
+    out.printf("deadband    : %.2f deg\n", _deadband);
+    out.printf("max slew    : %.0f deg/s\n", MAX_STAB_SLEW_DPS);
+    out.printf("alpha       : %.3f\n", _alpha);
+    out.println("=============================");
+}
 // ============================================================
 //  دوال القراءة (Getters)
 // ============================================================

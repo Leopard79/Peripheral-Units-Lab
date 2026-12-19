@@ -161,7 +161,7 @@ void handleSerialInput() {
 void setup() {
     Serial.begin(115200);
     delay(300);
-
+    stab.printConfig(Serial);
     // إعدادات ابتدائية هادئة قبل begin()
     //stab.setPitchPID(pKp, pKi, pKd);
     //stab.setRollPID(rKp, rKi, rKd);

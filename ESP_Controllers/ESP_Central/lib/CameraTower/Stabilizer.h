@@ -27,6 +27,7 @@ struct MPUData {
 
 class Stabilizer {
 public:
+    void printConfig(Print &out);
     Stabilizer(uint8_t pitchPin, uint8_t rollPin, uint8_t mpuSda = 21, uint8_t mpuScl = 22);
 
     // التهيئة والتحديث غير المعطّل
