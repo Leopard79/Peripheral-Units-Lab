@@ -1,0 +1,6 @@
+% axis: roll
+servo_tau  = 0.064;   % s
+servo_vmax = 236;     % deg/s
+servo_db   = 0.95;    % deg
+pwm_delay  = 0.017;   % s
+% platform/servo gain k = 0.918 (model assumes 1.0); backlash = 1.37 deg

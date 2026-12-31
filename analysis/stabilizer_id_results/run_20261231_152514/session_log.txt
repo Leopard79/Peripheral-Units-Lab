@@ -1,0 +1,149 @@
+[PC] Results folder: c:\Users\Rami\Desktop\Githup\Peripheral-Units-Lab\analysis\stabilizer_id_results\run_20261231_152514
+[PC] Connecting to port COM10 at 115200 baud...
+[PC] Waiting for ESP32 readiness and MPU-6050 calibration (keep the platform completely still)...
+[ESP32] ets Jul 29 2019 12:21:46
+[ESP32] rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+[ESP32] configsip: 0, SPIWP:0xee
+[ESP32] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+[ESP32] mode:DIO, clock div:2
+[ESP32] load:0x3fff0030,len:1184
+[ESP32] load:0x40078000,len:13232
+[ESP32] load:0x40080400,len:3028
+[ESP32] entry 0x400805e4
+[CAL] (pitch) keep the platform completely still...
+[CAL] done, angle now -4.93 deg
+[ESP32] Ready to receive (@READY)
+
+============================================================
+Starting full test for Pitch (0) axis
+============================================================
+
+>>> إرسال الأمر: A 0
+[OK] axis = pitch (results cleared)
+[CAL] (pitch) keep the platform completely still...
+[CAL] done, angle now -7.92 deg
+[OK] اكتمل الأمر: A 0
+
+>>> إرسال الأمر: ALL
+[GAIN] (pitch) static sweep -20..+20 and back (~14 s)
+  servo  -20.0 deg -> platform -28.742 deg (sd 0.107)
+  servo  -10.0 deg -> platform -21.752 deg (sd 0.024)
+  servo   +0.0 deg -> platform -12.352 deg (sd 0.046)
+  servo  +10.0 deg -> platform  -4.306 deg (sd 0.038)
+  servo  +20.0 deg -> platform  +3.353 deg (sd 0.058)
+  servo  +10.0 deg -> platform  -4.125 deg (sd 0.032)
+  servo   +0.0 deg -> platform -12.248 deg (sd 0.054)
+  servo  -10.0 deg -> platform -21.600 deg (sd 0.084)
+  servo  -20.0 deg -> platform -29.439 deg (sd 0.087)
+  [SAVED CSV] pitch_gain.csv (9 data rows)
+[GAIN] k = 0.828 | max nonlinearity = 0.73 deg | backlash = 0.18 deg
+[DEADBAND] (pitch) 2 us increments up to 50 us (~14 s)
+  +10 us (0.95 deg) -> delta_angle = -0.009 deg
+  +20 us (1.89 deg) -> delta_angle = +1.307 deg
+  +30 us (2.84 deg) -> delta_angle = +1.311 deg
+  +40 us (3.79 deg) -> delta_angle = +3.065 deg
+  +50 us (4.74 deg) -> delta_angle = +3.055 deg
+  [SAVED CSV] pitch_deadband.csv (25 data rows)
+[DEADBAND] noise threshold = 0.060 deg (platform)
+[DEADBAND] first motion at +18 us (1.71 servo deg)
+[STEP] (pitch) 10 deg servo step x6, streaming CSV (~25 s)
+  rep 1/6: delay 38.0 ms | t63 48.0 ms | k 0.732
+  rep 2/6: delay 24.0 ms | t63 48.0 ms | k 0.740
+  rep 3/6: delay 32.0 ms | t63 48.0 ms | k 0.728
+  rep 4/6: delay 24.0 ms | t63 50.0 ms | k 0.742
+  rep 5/6: delay 36.0 ms | t63 48.0 ms | k 0.722
+  rep 6/6: delay 42.0 ms | t63 48.0 ms | k 0.707
+  [SAVED CSV] pitch_small_step.csv (3006 data rows)
+[STEP] median: pwm_delay = 32.0 ms, servo_tau = 48.0 ms
+[SPEED] (pitch) 30 deg servo step x4, streaming CSV (~13 s)
+  rep 1/4: peak platform 210 deg/s -> servo 253 deg/s
+  rep 2/4: peak platform 212 deg/s -> servo 256 deg/s
+  rep 3/4: peak platform 211 deg/s -> servo 255 deg/s
+  rep 4/4: peak platform 212 deg/s -> servo 256 deg/s
+  [SAVED CSV] pitch_large_step.csv (1404 data rows)
+[SPEED] servo_vmax ~ 255 deg/s
+  [SAVED CSV] pitch_summary.csv (1 data rows)
+
+===== MATLAB summary (pitch) =====
+% axis: pitch
+servo_tau  = 0.048;   % s
+servo_vmax = 255;     % deg/s
+servo_db   = 1.71;    % deg
+pwm_delay  = 0.032;   % s
+% platform/servo gain k = 0.828 (model assumes 1.0); backlash = 0.18 deg
+===== Saved to: pitch_matlab_summary.txt =====
+
+[OK] اكتمل الأمر: ALL
+
+============================================================
+Starting full test for Roll (1) axis
+============================================================
+
+>>> إرسال الأمر: A 1
+[OK] axis = roll (results cleared)
+[CAL] (roll) keep the platform completely still...
+[CAL] done, angle now -16.26 deg
+[OK] اكتمل الأمر: A 1
+
+>>> إرسال الأمر: ALL
+[GAIN] (roll) static sweep -20..+20 and back (~14 s)
+  servo  -20.0 deg -> platform -22.852 deg (sd 0.882)
+  servo  -10.0 deg -> platform  -9.463 deg (sd 0.048)
+  servo   +0.0 deg -> platform  -1.161 deg (sd 0.101)
+  servo  +10.0 deg -> platform  +6.686 deg (sd 0.046)
+  servo  +20.0 deg -> platform +16.460 deg (sd 0.014)
+  servo  +10.0 deg -> platform  +5.606 deg (sd 0.071)
+  servo   +0.0 deg -> platform  -2.528 deg (sd 0.003)
+  servo  -10.0 deg -> platform -10.796 deg (sd 0.006)
+  servo  -20.0 deg -> platform -20.007 deg (sd 0.025)
+  [SAVED CSV] roll_gain.csv (9 data rows)
+[GAIN] k = 0.918 | max nonlinearity = 2.31 deg | backlash = 1.37 deg
+[DEADBAND] (roll) 2 us increments up to 50 us (~14 s)
+  +10 us (0.95 deg) -> delta_angle = +1.239 deg
+  +20 us (1.89 deg) -> delta_angle = +1.091 deg
+  +30 us (2.84 deg) -> delta_angle = +3.066 deg
+  +40 us (3.79 deg) -> delta_angle = +3.014 deg
+  +50 us (4.74 deg) -> delta_angle = +4.835 deg
+  [SAVED CSV] roll_deadband.csv (25 data rows)
+[DEADBAND] noise threshold = 0.102 deg (platform)
+[DEADBAND] first motion at +10 us (0.95 servo deg)
+[STEP] (roll) 10 deg servo step x6, streaming CSV (~25 s)
+  rep 1/6: delay 26.0 ms | t63 62.0 ms | k 1.056
+  rep 2/6: delay 14.0 ms | t63 64.0 ms | k 1.040
+  rep 3/6: delay 18.0 ms | t63 66.0 ms | k 1.098
+  rep 4/6: delay 22.0 ms | t63 64.0 ms | k 1.065
+  rep 5/6: delay 16.0 ms | t63 66.0 ms | k 1.090
+  rep 6/6: delay 20.0 ms | t63 64.0 ms | k 1.066
+  [SAVED CSV] roll_small_step.csv (3006 data rows)
+[STEP] median: pwm_delay = 17.0 ms, servo_tau = 64.0 ms
+[SPEED] (roll) 30 deg servo step x4, streaming CSV (~13 s)
+  rep 1/4: peak platform 200 deg/s -> servo 218 deg/s
+  rep 2/4: peak platform 232 deg/s -> servo 253 deg/s
+  rep 3/4: peak platform 200 deg/s -> servo 218 deg/s
+  rep 4/4: peak platform 232 deg/s -> servo 253 deg/s
+  [SAVED CSV] roll_large_step.csv (1404 data rows)
+[SPEED] servo_vmax ~ 236 deg/s
+  [SAVED CSV] roll_summary.csv (1 data rows)
+
+===== MATLAB summary (roll) =====
+% axis: roll
+servo_tau  = 0.064;   % s
+servo_vmax = 236;     % deg/s
+servo_db   = 0.95;    % deg
+pwm_delay  = 0.017;   % s
+% platform/servo gain k = 0.918 (model assumes 1.0); backlash = 1.37 deg
+===== Saved to: roll_matlab_summary.txt =====
+
+[OK] اكتمل الأمر: ALL
+
+>>> إرسال الأمر: X
+[CENTER] both servos centered
+[OK] اكتمل الأمر: X
+
+[Finished] All files are ready to share in:
+  c:\Users\Rami\Desktop\Githup\Peripheral-Units-Lab\analysis\stabilizer_id_results\run_20261231_152514
+
+>>> إرسال الأمر: X
+[CENTER] both servos centered
+[OK] اكتمل الأمر: X
+[PC] Serial port closed successfully.

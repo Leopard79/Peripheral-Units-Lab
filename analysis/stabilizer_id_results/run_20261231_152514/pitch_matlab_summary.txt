@@ -1,0 +1,6 @@
+% axis: pitch
+servo_tau  = 0.048;   % s
+servo_vmax = 255;     % deg/s
+servo_db   = 1.71;    % deg
+pwm_delay  = 0.032;   % s
+% platform/servo gain k = 0.828 (model assumes 1.0); backlash = 0.18 deg

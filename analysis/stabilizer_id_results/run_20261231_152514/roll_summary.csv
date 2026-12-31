@@ -1,0 +1,2 @@
+axis,servo_tau_s,servo_vmax_deg_s,servo_db_deg,pwm_delay_s,gain_k,backlash_deg
+roll,0.0640,235.6,0.947,0.0170,0.9176,1.367
