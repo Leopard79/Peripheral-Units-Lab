@@ -1,3 +1,4 @@
 __pycache__/
 *.pyc
 main/model_en/
+main/voice_cache/
