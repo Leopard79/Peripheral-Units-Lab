@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خطة التنفيذ والتكامل الكاملة — مشروع عين الصقر (Falcon Eye)</title>
+  <!-- Tailwind CSS for clean, responsive engineering UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+    }
+    .code-term {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen">
+
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-xl px-5 py-4 mb-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900">
+          خطة التنفيذ والتكامل الكاملة — مشروع عين الصقر (<span class="code-term text-blue-900">Falcon Eye</span>)
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          منهجية <span class="code-term font-semibold">V-Model</span> + البناء التصاعدي (<span class="code-term">Bottom-Up</span>) لربط الأنماط الأربعة <span class="code-term">A / B / C / D</span> مع <span class="code-term">ESP32</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2 no-print shrink-0">
+        <button id="toggleAllBtn" type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          عرض الكل
+        </button>
+        <button id="printBtn" type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          طباعة
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Navigation Tabs -->
+    <nav id="tabBar" class="flex flex-wrap gap-1.5 mb-5 no-print" aria-label="تبويبات الخطة">
+      <button type="button" data-tab="tab-vmodel"
+        class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition cursor-pointer bg-slate-900 text-white border-slate-900">
+        1. منهجية العمل (V-Model)
+      </button>
+      <button type="button" data-tab="tab-steps"
+        class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        2. خطة التنفيذ (5 خطوات)
+      </button>
+      <button type="button" data-tab="tab-files"
+        class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        3. خريطة الملفات والتحسينات
+      </button>
+      <button type="button" data-tab="tab-checklist"
+        class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        4. معايير القبول والمتابعة
+      </button>
+    </nav>
+
+    <!-- Main Panels -->
+    <main class="space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: منهجية العمل (V-Model + البناء التصاعدي)                       -->
+      <!-- ===================================================================== -->
+      <section id="tab-vmodel" class="tab-panel bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">1. منهجية العمل (V-Model + البناء التصاعدي)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">تصميم من أعلى لأسفل ← بناء واختبار من أسفل لأعلى</span>
+        </div>
+
+        <!-- Clean V-Model SVG Diagram -->
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 920 500" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', sans-serif;">
+            <defs>
+              <marker id="arrDown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a" />
+              </marker>
+              <marker id="arrUp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+              </marker>
+              <marker id="arrDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+              </marker>
+            </defs>
+
+            <!-- Wing Titles -->
+            <text x="165" y="26" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">الجناح الأيسر: التصميم والتقسيم (من أعلى لأسفل ↓)</text>
+            <text x="755" y="26" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">الجناح الأيمن: التحقق والاختبار (من أسفل لأعلى ↑)</text>
+
+            <!-- Dashed Horizontal Verification Links (Left -> Right) -->
+            <line x1="295" y1="74" x2="620" y2="74" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrDash)" />
+            <text x="460" y="67" text-anchor="middle" font-size="10.5" fill="#64748b">تحقق القبول النهائي</text>
+
+            <line x1="345" y1="162" x2="570" y2="162" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrDash)" />
+            <text x="460" y="155" text-anchor="middle" font-size="10.5" fill="#64748b">تحقق التكامل الشامل</text>
+
+            <line x1="395" y1="250" x2="520" y2="250" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrDash)" />
+            <text x="460" y="243" text-anchor="middle" font-size="10.5" fill="#64748b">تحقق التتبع والـ CSV</text>
+
+            <line x1="440" y1="338" x2="476" y2="338" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrDash)" />
+
+            <!-- ================= LEFT WING (DESIGN: TOP -> BOTTOM) ================= -->
+            <!-- L1 -->
+            <rect x="20" y="46" width="275" height="56" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6" />
+            <text x="157" y="69" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">1. المتطلبات ودفتر الشروط</text>
+            <text x="157" y="88" text-anchor="middle" font-size="11" fill="#334155">معايير الأداء وحل المشاكل الـ 11</text>
+
+            <!-- L2 -->
+            <rect x="70" y="134" width="275" height="56" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6" />
+            <text x="207" y="157" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">2. المعمارية الشاملة</text>
+            <text x="207" y="176" text-anchor="middle" font-size="11" fill="#334155">القاعدة المشتركة + 4 أنماط + نواتا ESP32</text>
+
+            <!-- L3 -->
+            <rect x="120" y="222" width="275" height="56" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6" />
+            <text x="257" y="245" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">3. تثبيت العقود وبروتوكول السيريال</text>
+            <text x="257" y="264" text-anchor="middle" font-size="11" fill="#334155">VEL / POS / HOME / SLEEP و BaseMode</text>
+
+            <!-- L4 -->
+            <rect x="165" y="310" width="275" height="56" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6" />
+            <text x="302" y="333" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">4. تصميم وبناء كل وحدة منفردة</text>
+            <text x="302" y="352" text-anchor="middle" font-size="11" fill="#334155">ESP32، core/، tracking_math، modes</text>
+
+            <!-- Downward arrows along Left Wing -->
+            <line x1="157" y1="102" x2="180" y2="132" stroke="#1e3a8a" stroke-width="1.7" marker-end="url(#arrDown)" />
+            <line x1="207" y1="190" x2="230" y2="220" stroke="#1e3a8a" stroke-width="1.7" marker-end="url(#arrDown)" />
+            <line x1="257" y1="278" x2="280" y2="308" stroke="#1e3a8a" stroke-width="1.7" marker-end="url(#arrDown)" />
+            <line x1="340" y1="366" x2="395" y2="412" stroke="#1e3a8a" stroke-width="1.7" marker-end="url(#arrDown)" />
+
+            <!-- ================= BOTTOM VERTEX (IMPLEMENTATION) ================= -->
+            <rect x="315" y="416" width="290" height="58" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="1.8" />
+            <text x="460" y="441" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">كتابة الكود (وحدة تلو الأخرى)</text>
+            <text x="460" y="461" text-anchor="middle" font-size="11" fill="#cbd5e1">تنفيذ نظيف ومقسّم — قابل للاختبار الفوري</text>
+
+            <!-- ================= RIGHT WING (TESTING: BOTTOM -> TOP) ================= -->
+            <!-- R4 -->
+            <rect x="480" y="310" width="275" height="56" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6" />
+            <text x="617" y="333" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">4. اختبار الوحدة (Unit Test)</text>
+            <text x="617" y="352" text-anchor="middle" font-size="11" fill="#334155">Serial Monitor لـ ESP32 + فحص الكاميرا والزاوية</text>
+
+            <!-- R3 -->
+            <rect x="525" y="222" width="275" height="56" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6" />
+            <text x="662" y="245" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">3. اختبار التتبع المغلق بالـ CSV</text>
+            <text x="662" y="264" text-anchor="middle" font-size="11" fill="#334155">ملفا slow / fast ومقارنة الأرقام قبل وبعد</text>
+
+            <!-- R2 -->
+            <rect x="575" y="134" width="275" height="56" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6" />
+            <text x="712" y="157" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">2. اختبار التكامل (Integration)</text>
+            <text x="712" y="176" text-anchor="middle" font-size="11" fill="#334155">A/B/C/D + main.py + الصوت والويب والاتصالات</text>
+
+            <!-- R1 -->
+            <rect x="625" y="46" width="275" height="56" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6" />
+            <text x="762" y="69" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">1. اختبار القبول النهائي</text>
+            <text x="762" y="88" text-anchor="middle" font-size="11" fill="#334155">تحقيق دفتر الشروط بالكامل في التشغيل الحي</text>
+
+            <!-- Upward arrows along Right Wing -->
+            <line x1="525" y1="416" x2="580" y2="368" stroke="#15803d" stroke-width="1.7" marker-end="url(#arrUp)" />
+            <line x1="635" y1="310" x2="655" y2="280" stroke="#15803d" stroke-width="1.7" marker-end="url(#arrUp)" />
+            <line x1="685" y1="222" x2="705" y2="192" stroke="#15803d" stroke-width="1.7" marker-end="url(#arrUp)" />
+            <line x1="735" y1="134" x2="755" y2="104" stroke="#15803d" stroke-width="1.7" marker-end="url(#arrUp)" />
+          </svg>
+        </div>
+
+        <!-- Golden Rule 3-Point Box -->
+        <div class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-2.5">القاعدة الذهبية في التنفيذ:</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pr-5">
+            <li><strong class="text-slate-900">البناء من الأسفل للأعلى (<span class="code-term">Bottom-Up</span>):</strong> نبدأ بالـ <span class="code-term">ESP32</span> ثم القاعدة المشتركة ثم الأنماط وأخيراً <span class="code-term">main.py</span>، لأن كل طبقة عليا تعتمد على ثبات الطبقة التي تحتها.</li>
+            <li><strong class="text-slate-900">اختبار كل طبقة فور إنهائها:</strong> لا ننتقل للمرحلة التالية قبل التأكد بالأرقام أو التجربة المباشرة أن المرحلة الحالية تعمل بلا أخطاء.</li>
+            <li><strong class="text-slate-900">عدم إعادة كتابة أي سطر لاحقاً:</strong> تثبيت بروتوكول <span class="code-term">VEL / POS / HOME / SLEEP</span> وعقد <span class="code-term">BaseMode</span> من اليوم الأول يجعل إضافة الأنماط <span class="code-term">B</span> و <span class="code-term">C</span> و <span class="code-term">D</span> مجرد تركيب ملفات جديدة فوق نفس القاعدة.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: خطة التنفيذ الكاملة (الخطوات الـ 5)                             -->
+      <!-- ===================================================================== -->
+      <section id="tab-steps" class="tab-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-5 flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">2. خطة التنفيذ الكاملة (الخطوات الـ 5 المتسلسلة)</h2>
+          <span class="text-xs text-slate-500">كل مرحلة تُكتب وتُختبر قبل الانتقال للتالية</span>
+        </div>
+
+        <div class="space-y-4">
+
+          <!-- Stage 1 -->
+          <article class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">المرحلة 1 — كود <span class="code-term text-blue-900">ESP32</span> العام (العضلات والأمان)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">الأساس العتادي</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-200 text-xs sm:text-sm">
+              <div class="p-4">
+                <div class="text-xs font-bold text-slate-500 mb-1.5">ماذا نكتب؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  بروتوكول الأوامر العام <span class="code-term font-semibold">VEL / POS / HOME / SLEEP</span>، عدّاد خطوات الستيبر وإرجاع الزاوية للابتوب، حاجز الأسلاك <span class="code-term font-semibold">±175°</span>، مؤقت حراسة <span class="code-term font-semibold">Watchdog 500ms</span>، وجاهزية النواة 1 للتحكم والموازنة مقابل النواة 0 للاتصالات (<span class="code-term">Comms</span>).
+                </p>
+              </div>
+              <div class="p-4 bg-emerald-50/40">
+                <div class="text-xs font-bold text-emerald-800 mb-1.5">كيف نختبر قبل الانتقال؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  فحص مباشر عبر <span class="code-term font-semibold">Serial Monitor</span>: تجربة الحركة بالسرعة والزاوية، التأكد من التوقف الصلب عند <span class="code-term">±175°</span>، العودة الدقيقة للصفر عند <span class="code-term">HOME</span>، وقراءة الزاوية العائدة.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 2 -->
+          <article class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">المرحلة 2 — القاعدة المشتركة (<span class="code-term text-blue-900">core/</span>)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">طبقة العتاد والعقد</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-200 text-xs sm:text-sm">
+              <div class="p-4">
+                <div class="text-xs font-bold text-slate-500 mb-1.5">ماذا نكتب؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  ملف <span class="code-term font-semibold">config.py</span> للثوابت، <span class="code-term font-semibold">base_mode.py</span> لعقد الأشرطة الأربعة وبطاقة القرار الموحّدة، <span class="code-term font-semibold">camera_service.py</span> (<span class="code-term">30 FPS</span> + تخطّي الفريمات المكرّرة)، و<span class="code-term font-semibold">esp_bridge.py</span> (المالك الوحيد لمنفذ <span class="code-term">COM10</span>).
+                </p>
+              </div>
+              <div class="p-4 bg-emerald-50/40">
+                <div class="text-xs font-bold text-emerald-800 mb-1.5">كيف نختبر قبل الانتقال؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  تشغيل سكربت فحص سريع يثبت ثبات <span class="code-term font-semibold">30 FPS</span> بنسبة <span class="code-term font-semibold">0%</span> صور مكرّرة، واستلام زاوية الستيبر الحقيقية من <span class="code-term">ESP32</span> بشكل مستمر بلا أخطاء.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 3 -->
+          <article class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">المرحلة 3 — الرياضيات والنمط A (<span class="code-term text-blue-900">tracking_math.py + mode_a_drone.py</span>)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">نواة المشروع</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-200 text-xs sm:text-sm">
+              <div class="p-4">
+                <div class="text-xs font-bold text-slate-500 mb-1.5">ماذا نكتب؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  تطبيق التحسينات الأربعة من تحليل <span class="code-term">CSV</span> (تسريع كالمان 3× ليصل <span class="code-term">~130ms</span> بدل <span class="code-term">~380ms</span>، إيقاف التغذية الأمامية عند انعكاس الخطأ، رفع سقف تقدير السرعة، العودة الآمنة للصفر) + سلوك النظام A (مسح بمستويين، تأكيد 3 من 5 إطارات، <span class="code-term">COAST</span> بكبح ثم بحث محلي، حساب الساعة، <span class="code-term">Alert Cooldown</span>، ومسجّل <span class="code-term">CSV</span> مدمج).
+                </p>
+              </div>
+              <div class="p-4 bg-emerald-50/40">
+                <div class="text-xs font-bold text-emerald-800 mb-1.5">كيف نختبر قبل الانتقال؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  تسجيل ملفَي <span class="code-term font-semibold">slow</span> و <span class="code-term font-semibold">fast</span> ومقارنة <span class="code-term font-semibold">RMSE</span> والتجاوز بالأرقام قبل وبعد، للتأكد من تحقيق دقة التتبع وزوال التأخر في <span class="code-term">Tilt</span> و <span class="code-term">Pan</span>.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 4 -->
+          <article class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">المرحلة 4 — الأنماط B و C و D (<span class="code-term text-blue-900">modes/</span>)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">تركيب الأشرطة</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-200 text-xs sm:text-sm">
+              <div class="p-4">
+                <div class="text-xs font-bold text-slate-500 mb-1.5">ماذا نكتب؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  <span class="code-term font-semibold">mode_b_guard.py</span> (توجيه <span class="code-term">Joystick</span> + قفل زاوية + كشف متسلل بـ <span class="code-term">yolov8n</span>)، <span class="code-term font-semibold">mode_c_periscope.py</span> (تحكم يدوي + بث حي <span class="code-term">MJPEG</span>)، و<span class="code-term font-semibold">mode_d_standby.py</span> (عودة للصفر + إيقاف الكاميرا والمحركات).
+                </p>
+              </div>
+              <div class="p-4 bg-emerald-50/40">
+                <div class="text-xs font-bold text-emerald-800 mb-1.5">كيف نختبر قبل الانتقال؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  تجربة كل نمط منفرداً فوق القاعدة المشتركة: قفل الزاوية وكشف شخص في B، التحريك اليدوي وسلاسة البث في C، والعودة للصفر وإطفاء الكاميرا في D.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 5 -->
+          <article class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">المرحلة 5 — المنسّق الرئيسي (<span class="code-term text-blue-900">main.py</span>) والدمج النهائي</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">التكامل الشامل</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-200 text-xs sm:text-sm">
+              <div class="p-4">
+                <div class="text-xs font-bold text-slate-500 mb-1.5">ماذا نكتب؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  ربط القاعدة والأنماط الأربعة بالأقسام المكتملة (<span class="code-term">voice_system.py</span>، <span class="code-term">web_app.py</span>، <span class="code-term">Comms.h/cpp</span>) + دمج <span class="code-term">Stabilizer.h/cpp</span> على النواة 1 بمؤقتات سيرفو منفصلة و<span class="code-term">I2C</span> بسرعة <span class="code-term">400 kHz</span>.
+                </p>
+              </div>
+              <div class="p-4 bg-emerald-50/40">
+                <div class="text-xs font-bold text-emerald-800 mb-1.5">كيف نختبر قبل الانتقال؟</div>
+                <p class="text-slate-700 leading-relaxed">
+                  تبديل حي بالصوت والهاتف بين <span class="code-term font-semibold">A ↔ B ↔ C ↔ D</span>، وفحص ثبات <span class="code-term">30 FPS</span>، وسلاسة الستيبر دون تقطّع، ووصول إنذار الفرقة عبر <span class="code-term">ESP-NOW</span>.
+                </p>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: خريطة الملفات وحالة الأقسام والتحسينات الـ 4                    -->
+      <!-- ===================================================================== -->
+      <section id="tab-files" class="tab-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">3. خريطة الملفات وحالة الأقسام والتحسينات الـ 4</h2>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">مكتمل وجاهز</span>
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">قيد البناء بالخطة</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">يُدمج من الزميل</span>
+          </div>
+        </div>
+
+        <!-- File Trees Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Python Folder -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">مجلد بايثون (<span class="code-term text-blue-900">main/</span>)</h3>
+            <ul class="space-y-2 text-xs">
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">core/ (config, base_mode, camera, esp_bridge)</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">قيد البناء</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">tracking_math.py</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">قيد البناء</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">modes/ (mode_a, mode_b, mode_c, mode_d)</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">قيد البناء</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">main.py</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">قيد البناء</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">voice_api.py / voice_phrases.py / voice_system.py</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">مكتمل وجاهز</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">web_api.py / web_app.py / index.html</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">مكتمل وجاهز</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- ESP32 & Simulink Folder -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">مجلد المتحكم (<span class="code-term text-blue-900">ESP32/</span>) والنمذجة</h3>
+            <ul class="space-y-2 text-xs">
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">main.cpp / Tracking.h &amp; Tracking.cpp</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">قيد البناء</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">Comms.h / Comms.cpp (ESP-NOW + HMAC)</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">مكتمل وجاهز</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">Stabilizer.h / Stabilizer.cpp (MPU-6050)</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">يُدمج من الزميل</span>
+              </li>
+              <li class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                <span class="code-term font-semibold text-slate-800">Simulink (Pan &amp; Tilt ID + PID Tuner)</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">مكتمل وجاهز</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4 CSV Improvements Reference Table -->
+        <h3 class="text-sm font-bold text-slate-900 mb-2.5">مرجع التحسينات الـ 4 المستخلصة من تحليل ملفات <span class="code-term">CSV</span> (تُطبَّق في المرحلة 3):</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-right text-xs sm:text-sm border-collapse">
+            <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">#</th>
+                <th class="py-2.5 px-3 font-bold">المشكلة المرصودة</th>
+                <th class="py-2.5 px-3 font-bold">السبب الجذري</th>
+                <th class="py-2.5 px-3 font-bold">الحل المعتمد</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">1</td>
+                <td class="py-2.5 px-3">بطء استجابة كالمان وتجاوز <span class="code-term">Tilt</span> عند التوقف</td>
+                <td class="py-2.5 px-3">تقدير السرعة بطيء (<span class="code-term">~380ms</span>) فيستمر بدفع المحرك بالاتجاه القديم</td>
+                <td class="py-2.5 px-3">تسريع كالمان 3× (<span class="code-term">~130ms</span>) + إيقاف التغذية الأمامية فور انعكاس إشارة الخطأ</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">2</td>
+                <td class="py-2.5 px-3">توقّف مساعدة التغذية الأمامية في المناورات السريعة</td>
+                <td class="py-2.5 px-3">وصول كالمان لسقف السرعة الضيّق (<span class="code-term">40°/s</span> و <span class="code-term">35°/s</span>)</td>
+                <td class="py-2.5 px-3">رفع سقف تقدير السرعة المنطقي ليتماشى مع سرعة المحركين</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">3</td>
+                <td class="py-2.5 px-3">فقدان كشف الدرون وسط الشاشة عند الحركة السريعة</td>
+                <td class="py-2.5 px-3">ضبابية الحركة وتأخر مزامنة التأخير داخل كالمان</td>
+                <td class="py-2.5 px-3">ضبط زمن التأخير + تخفيف عتبة الثقة داخل البوابة المكانية أثناء التتبع</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-slate-900">4</td>
+                <td class="py-2.5 px-3">عدم عودة الستيبر لموقعه الأصلي عند الضغط على <span class="code-term">0</span></td>
+                <td class="py-2.5 px-3">الـ <span class="code-term">ESP32</span> القديم يقود الستيبر بالسرعة فقط بلا عدّاد موضع</td>
+                <td class="py-2.5 px-3">استخدام عدّاد خطوات <span class="code-term">AccelStepper</span> + أمر <span class="code-term">HOME</span> وحد <span class="code-term">±175°</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: معايير القبول وقائمة متابعة تفاعلية (Checklist)                -->
+      <!-- ===================================================================== -->
+      <section id="tab-checklist" class="tab-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-5 flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">4. معايير القبول وقائمة المتابعة التفاعلية</h2>
+          <button id="resetChecklistBtn" type="button"
+            class="no-print px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            إعادة تعيين
+          </button>
+        </div>
+
+        <!-- Acceptance Criteria Table -->
+        <h3 class="text-sm font-bold text-slate-900 mb-2.5">معايير القبول المستهدفة (دفتر الشروط والأمان):</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl mb-6">
+          <table class="w-full text-right text-xs sm:text-sm border-collapse">
+            <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">المعيار</th>
+                <th class="py-2.5 px-3 font-bold">القيمة المستهدفة</th>
+                <th class="py-2.5 px-3 font-bold">الهدف العملي</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="py-2 px-3 font-semibold text-slate-900">الخطأ المستقر أثناء التتبع</td>
+                <td class="py-2 px-3 code-term font-bold text-emerald-700">&le; 3.0&deg;</td>
+                <td class="py-2 px-3">إبقاء الدرون قريباً من مركز الشاشة</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold text-slate-900">أقصى خطأ لحظي أثناء المناورة</td>
+                <td class="py-2 px-3 code-term font-bold text-emerald-700">&le; 7.5&deg; (Pan) / &le; 6.0&deg; (Tilt)</td>
+                <td class="py-2 px-3">منع خروج الدرون من حدود الكادر</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold text-slate-900">زمن الالتقاط (<span class="code-term">Acquisition</span>)</td>
+                <td class="py-2 px-3 code-term font-bold text-emerald-700">&le; 1.0 s</td>
+                <td class="py-2 px-3">جلب الهدف من الحافة إلى <span class="code-term">±3°</span> حول المركز</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold text-slate-900">معدل الإطارات والتكرار</td>
+                <td class="py-2 px-3 code-term font-bold text-emerald-700">~30 FPS | 0% Dup</td>
+                <td class="py-2 px-3">استقرار تغذية كالمان وعدم انفجار السرعة</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold text-slate-900">حماية الأسلاك ومؤقت الأمان</td>
+                <td class="py-2 px-3 code-term font-bold text-emerald-700">&plusmn;175&deg; | Watchdog 500ms</td>
+                <td class="py-2 px-3">منع التفاف الشريط والفرملة الفورية عند انقطاع الاتصال</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+            <span class="font-bold text-slate-800">نسبة إنجاز خطة التنفيذ والاختبار</span>
+            <span id="progressText" class="code-term font-bold text-blue-900">0 / 10 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist -->
+        <div id="checklistContainer" class="space-y-2 text-xs sm:text-sm">
+          <!-- Stage 1 -->
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s1_code" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 1 (كود):</strong> كتابة كود <span class="code-term">ESP32</span> العام (<span class="code-term">VEL/POS/HOME/SLEEP</span> + <span class="code-term">±175°</span> + <span class="code-term">Watchdog 500ms</span> + عدّاد الخطوات).</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s1_test" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 1 (اختبار):</strong> التحقق عبر <span class="code-term">Serial Monitor</span> من الحركة، وحد <span class="code-term">±175°</span>، والعودة للصفر، وقراءة الزاوية.</span>
+          </label>
+
+          <!-- Stage 2 -->
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s2_code" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 2 (كود):</strong> بناء القاعدة المشتركة <span class="code-term">core/</span> (<span class="code-term">config.py</span>، <span class="code-term">base_mode.py</span>، <span class="code-term">camera_service.py</span>، <span class="code-term">esp_bridge.py</span>).</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s2_test" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 2 (اختبار):</strong> التأكد من <span class="code-term">30 FPS</span> بنسبة <span class="code-term">0%</span> تكرار وقراءة زاوية الستيبر الحقيقية عبر <span class="code-term">COM10</span>.</span>
+          </label>
+
+          <!-- Stage 3 -->
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s3_code" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 3 (كود):</strong> كتابة <span class="code-term">tracking_math.py</span> و<span class="code-term">mode_a_drone.py</span> بالتحسينات الـ 4 وسلوك النظام A ومسجّل <span class="code-term">CSV</span>.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s3_test" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 3 (اختبار):</strong> تسجيل ومقارنة ملفَي <span class="code-term">slow</span> و<span class="code-term">fast</span> والتحقق من تحسّن <span class="code-term">RMSE</span> وزوال التجاوز.</span>
+          </label>
+
+          <!-- Stage 4 -->
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s4_code" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 4 (كود):</strong> كتابة الأنماط الثلاثة <span class="code-term">mode_b_guard.py</span> و<span class="code-term">mode_c_periscope.py</span> و<span class="code-term">mode_d_standby.py</span>.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s4_test" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 4 (اختبار):</strong> تجربة القفل وكشف المتسلل (B)، البث والتحريك (C)، والعودة للصفر والسكون (D).</span>
+          </label>
+
+          <!-- Stage 5 -->
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s5_code" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 5 (كود):</strong> كتابة <span class="code-term">main.py</span> الموحّد ودمج الصوت والويب والاتصالات (<span class="code-term">Comms</span>) والموازنة (<span class="code-term">Stabilizer</span>).</span>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" data-key="s5_test" class="chk-item mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer" />
+            <span><strong>المرحلة 5 (اختبار القبول):</strong> تبديل حي بالصوت والهاتف بين <span class="code-term">A ↔ B ↔ C ↔ D</span> وثبات <span class="code-term">30 FPS</span> وإنذار الفرقة.</span>
+          </label>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Clean, Self-Contained JS for Tabs, Print, and LocalStorage Checklist -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'falcon_eye_roadmap_checklist_v1';
+
+      // --- 1. Tabs & Show All / Print ---
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const printBtn = document.getElementById('printBtn');
+      const tabBar = document.getElementById('tabBar');
+
+      let activeTabId = 'tab-vmodel';
+      let showAll = false;
+
+      function updateTabs() {
+        if (showAll) {
+          panels.forEach(p => p.classList.remove('hidden'));
+          tabBar.classList.add('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'العودة للتبويبات';
+          toggleAllBtn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+          toggleAllBtn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-300');
+        } else {
+          panels.forEach(p => {
+            if (p.id === activeTabId) p.classList.remove('hidden');
+            else p.classList.add('hidden');
+          });
+          tabBar.classList.remove('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'عرض الكل';
+          toggleAllBtn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+          toggleAllBtn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-300');
+
+          tabBtns.forEach(btn => {
+            const selected = btn.getAttribute('data-tab') === activeTabId;
+            if (selected) {
+              btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'font-semibold');
+              btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            } else {
+              btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900', 'font-semibold');
+              btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            }
+          });
+        }
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTabId = btn.getAttribute('data-tab');
+          showAll = false;
+          updateTabs();
+        });
+      });
+
+      toggleAllBtn.addEventListener('click', () => {
+        showAll = !showAll;
+        updateTabs();
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // --- 2. Interactive Checklist with localStorage ---
+      const checkboxes = document.querySelectorAll('.chk-item');
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      const resetChecklistBtn = document.getElementById('resetChecklistBtn');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function updateProgress() {
+        const total = checkboxes.length;
+        let done = 0;
+        const state = {};
+        checkboxes.forEach(chk => {
+          const key = chk.getAttribute('data-key');
+          state[key] = chk.checked;
+          if (chk.checked) done++;
+        });
+        saveState(state);
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        progressBar.style.width = pct + '%';
+        progressText.textContent = `${done} / ${total} (${pct}%)`;
+      }
+
+      // Initialize checkboxes from localStorage
+      const saved = loadState();
+      checkboxes.forEach(chk => {
+        const key = chk.getAttribute('data-key');
+        if (saved[key]) chk.checked = true;
+        chk.addEventListener('change', updateProgress);
+      });
+
+      resetChecklistBtn.addEventListener('click', () => {
+        checkboxes.forEach(chk => { chk.checked = false; });
+        updateProgress();
+      });
+
+      updateTabs();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المخطط التدفقي التفاعلي لمشروع falcon_mini</title>
+  <!-- Load Tailwind CSS for clean, calm, engineering-style layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Tahoma', 'Cairo', 'Tajawal', sans-serif;
+    }
+    .code-term {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    .step-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .step-card.active-step {
+      border-color: #1e3a8a;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen">
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- 1. Concise Header -->
+    <header class="bg-white border border-slate-200 rounded-xl px-5 py-4 mb-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900">
+          المخطط التدفقي التفاعلي لمشروع <span class="code-term text-blue-900">falcon_mini</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          الفرق بين الملف والكلاس والكائن + تتبّع تشغيل النظام والانتقال إلى <span class="code-term text-emerald-700 font-semibold">Mode A</span>
+        </p>
+      </div>
+      <button id="toggleAllBtn" type="button"
+        class="self-start sm:self-center px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0">
+        عرض الكل
+      </button>
+    </header>
+
+    <!-- 2. Simple 3-Card Strip: File vs Class vs Object -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4" aria-label="الفرق بين الملف والكلاس والكائن">
+      <!-- Card 1: File -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-800 shrink-0"></span>
+          <h2 class="text-sm font-bold text-slate-900">1. الملف (<span class="code-term">File</span>)</h2>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+          مثل <strong>الغلاف أو الدفتر</strong> الذي يجمع الكود على القرص الصلب فقط.
+        </p>
+        <div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+          مثال: <span class="code-term font-semibold text-emerald-700">mode_a.py</span> و <span class="code-term font-semibold text-orange-700">hardware.py</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Class -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-700 shrink-0"></span>
+          <h2 class="text-sm font-bold text-slate-900">2. الكلاس (<span class="code-term">Class</span>)</h2>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+          هو <strong>القالب أو المخطط الهندسي</strong> المكتوب داخل الملف (لا يعمل وحده بعد).
+        </p>
+        <div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+          مثال: <span class="code-term font-semibold text-emerald-700">class ModeA</span> و <span class="code-term font-semibold text-orange-700">class FakeHardware</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Object -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-600 shrink-0"></span>
+          <h2 class="text-sm font-bold text-slate-900">3. الكائن (<span class="code-term">Object</span>)</h2>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+          هو <strong>النسخة الحقيقية الشغّالة</strong> في الذاكرة التي تُنفّذ الأوامر وتحفظ القيم.
+        </p>
+        <div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+          مثال: <span class="code-term font-semibold text-orange-700">hw = FakeHardware()</span> و <span class="code-term font-semibold text-emerald-700">modes["a"] = ModeA()</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Standard Flowchart Symbol Legend + File Color Coding -->
+    <section class="bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- ISO/ANSI Symbols -->
+        <div>
+          <div class="text-xs font-bold text-slate-600 mb-2">رموز المخطط التدفقي القياسية (ISO / ANSI):</div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-700">
+            <div class="flex items-center gap-1.5">
+              <svg width="40" height="22" viewBox="0 0 40 22" class="shrink-0">
+                <rect x="2" y="2" width="36" height="18" rx="9" ry="9" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" />
+              </svg>
+              <span>بداية / نهاية</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <svg width="40" height="22" viewBox="0 0 40 22" class="shrink-0">
+                <polygon points="7,2 38,2 33,20 2,20" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5" />
+              </svg>
+              <span>إدخال / طباعة</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <svg width="40" height="22" viewBox="0 0 40 22" class="shrink-0">
+                <rect x="2" y="2" width="36" height="18" rx="2" ry="2" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+              </svg>
+              <span>عملية / دالة</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <svg width="40" height="22" viewBox="0 0 40 22" class="shrink-0">
+                <polygon points="20,1 38,11 20,21 2,11" fill="#fef3c7" stroke="#b45309" stroke-width="1.5" />
+              </svg>
+              <span>شرط / قرار (نعم/لا)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Colors -->
+        <div class="border-t lg:border-t-0 lg:border-r border-slate-200 pt-2.5 lg:pt-0 lg:pr-4">
+          <div class="text-xs font-bold text-slate-600 mb-2">لون الملف المنفّذ لكل خطوة:</div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-800/40 code-term">main.py</span>
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-500/40 code-term">mode_d.py</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-700/40 code-term">mode_a.py</span>
+            <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-600/40 code-term">hardware.py</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tab Navigation -->
+    <nav id="tabBar" class="flex flex-wrap gap-2 mb-4" aria-label="التبويبات">
+      <button type="button" data-tab="tab-general"
+        class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition cursor-pointer bg-slate-900 text-white border-slate-900">
+        1. المخطط التدفقي العام لـ main.py
+      </button>
+      <button type="button" data-tab="tab-trace"
+        class="tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        2. تتبّع حدث حيّ: تشغيل ← كتابة a ← كتابة drone
+      </button>
+    </nav>
+
+    <!-- Panels Container -->
+    <main class="space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: المخطط التدفقي العام لـ main.py                                -->
+      <!-- ===================================================================== -->
+      <article id="tab-general" class="chart-panel bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            المخطط التدفقي العام لـ <span class="code-term text-blue-900">main.py</span>
+          </h2>
+          <span class="text-xs text-slate-500">تدفق التنفيذ القياسي للحلقة الرئيسية</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 920 1120" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', sans-serif;">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+              </marker>
+            </defs>
+
+            <!-- Start Oval -->
+            <rect x="330" y="18" width="260" height="44" rx="22" ry="22" fill="#e2e8f0" stroke="#334155" stroke-width="1.8" />
+            <text x="460" y="45" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">
+              بداية: تشغيل python main.py
+            </text>
+            <line x1="460" y1="62" x2="460" y2="90" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+
+            <!-- Step 1 Rect (main.py) -->
+            <rect x="175" y="92" width="570" height="68" rx="4" ry="4" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" />
+            <text x="460" y="117" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">
+              1. إنشاء العتاد والأشرطة في الذاكرة [main.py]
+            </text>
+            <text x="460" y="138" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">
+              hw = FakeHardware()  |  modes = {"a": ModeA(), "b": ModeB(), "c": ModeC(), "d": ModeD()}
+            </text>
+            <line x1="460" y1="160" x2="460" y2="188" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+
+            <!-- Step 2 Rect (mode_d.py) -->
+            <rect x="205" y="190" width="510" height="62" rx="4" ry="4" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+            <text x="460" y="214" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">
+              2. البداية الآمنة في وضع السكون [mode_d.py]
+            </text>
+            <text x="460" y="236" text-anchor="middle" font-size="12" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">
+              current_mode = modes["d"]   --&gt;   current_mode.on_enter()
+            </text>
+            <line x1="460" y1="252" x2="460" y2="282" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+
+            <!-- Step 3 Parallelogram (main.py - while True entry) -->
+            <polygon points="222,284 716,284 698,344 204,344" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="2" />
+            <text x="460" y="309" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">
+              3. انتظار أمر المستخدم (بداية الحلقة while True)
+            </text>
+            <text x="460" y="330" text-anchor="middle" font-size="12" font-family="Consolas, monospace" direction="ltr" fill="#1e3a8a">
+              user_cmd = input("Command &gt; ")
+            </text>
+            <line x1="460" y1="344" x2="460" y2="374" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+
+            <!-- Decision 1 Diamond: user_cmd == "q"? -->
+            <polygon points="460,376 585,422 460,468 335,422" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+            <text x="460" y="418" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل الأمر</text>
+            <text x="460" y="437" text-anchor="middle" font-size="12.5" font-family="Consolas, monospace" direction="ltr" fill="#92400e">
+              user_cmd == "q" ?
+            </text>
+
+            <!-- YES branch (left) -> Exit & End Oval -->
+            <line x1="335" y1="422" x2="270" y2="422" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+            <rect x="285" y="400" width="34" height="18" rx="4" fill="#ffffff" />
+            <text x="302" y="413" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="28" y="388" width="240" height="68" rx="4" ry="4" fill="#fff7ed" stroke="#c2410c" stroke-width="2" />
+            <text x="148" y="412" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">إغلاق آمن [hardware.py]</text>
+            <text x="148" y="430" text-anchor="middle" font-size="11" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">current_mode.on_exit()</text>
+            <text x="148" y="446" text-anchor="middle" font-size="11" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">hw.apply_decision(SLEEP)</text>
+
+            <line x1="148" y1="456" x2="148" y2="488" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+            <rect x="58" y="490" width="180" height="42" rx="21" ry="21" fill="#e2e8f0" stroke="#334155" stroke-width="1.8" />
+            <text x="148" y="516" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">نهاية البرنامج</text>
+
+            <!-- NO branch (down) -> Decision 2 -->
+            <line x1="460" y1="468" x2="460" y2="510" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+            <rect x="468" y="476" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="480" y="489" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- Decision 2 Diamond: user_cmd in modes? -->
+            <polygon points="460,512 605,564 460,616 315,564" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+            <text x="460" y="559" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل الأمر في modes</text>
+            <text x="460" y="579" text-anchor="middle" font-size="12" font-family="Consolas, monospace" direction="ltr" fill="#92400e">
+              (a / b / c / d) ?
+            </text>
+
+            <!-- ================= RIGHT BRANCH: YES (Mode Switch) ================= -->
+            <polyline points="605,564 685,564 685,646" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+            <rect x="615" y="542" width="110" height="19" rx="4" fill="#ffffff" />
+            <text x="670" y="556" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم (تبديل النمط)</text>
+
+            <!-- Rect A: old mode on_exit -->
+            <rect x="505" y="648" width="360" height="52" rx="4" ry="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.8" />
+            <text x="685" y="670" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">خروج نظيف من النمط القديم [mode_d.py]</text>
+            <text x="685" y="689" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">current_mode.on_exit()</text>
+            <line x1="685" y1="700" x2="685" y2="722" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <!-- Rect B: hardware.py stop -->
+            <rect x="505" y="724" width="360" height="52" rx="4" ry="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8" />
+            <text x="685" y="746" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">إيقاف مؤقت للحركة [hardware.py]</text>
+            <text x="685" y="765" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">hw.apply_decision(VEL 0, 0)</text>
+            <line x1="685" y1="776" x2="685" y2="798" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <!-- Rect C: switch mode + on_enter -->
+            <rect x="505" y="800" width="360" height="60" rx="4" ry="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+            <text x="685" y="822" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">تبديل الشريط وتفعيله [main.py → mode_a.py]</text>
+            <text x="685" y="841" text-anchor="middle" font-size="11" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">current_mode = modes[user_cmd]  --&gt;  on_enter()</text>
+            <line x1="685" y1="860" x2="685" y2="882" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <!-- Rect D: first step -->
+            <rect x="505" y="884" width="360" height="52" rx="4" ry="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+            <text x="685" y="906" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">أول خطوة للنمط الجديد [mode_a.py]</text>
+            <text x="685" y="925" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">decision = current_mode.step(hw, "")</text>
+            <line x1="685" y1="936" x2="685" y2="958" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <!-- Rect E: apply_decision -->
+            <rect x="505" y="960" width="360" height="54" rx="4" ry="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8" />
+            <text x="685" y="982" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">تنفيذ القرار وتحديث الزوايا [hardware.py]</text>
+            <text x="685" y="1001" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">hw.apply_decision(decision)</text>
+
+            <!-- ================= LEFT BRANCH: NO (Event inside current mode) ================= -->
+            <polyline points="315,564 225,564 225,646" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow)" />
+            <rect x="175" y="542" width="132" height="19" rx="4" fill="#ffffff" />
+            <text x="241" y="556" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا (حدث مثل drone)</text>
+
+            <!-- Rect F: step(hw, user_cmd) -->
+            <rect x="45" y="648" width="360" height="62" rx="4" ry="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+            <text x="225" y="672" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">تنفيذ خطوة داخل النمط الحالي [mode_a.py]</text>
+            <text x="225" y="693" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">decision = current_mode.step(hw, user_cmd)</text>
+            <line x1="225" y1="710" x2="225" y2="744" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <!-- Rect G: apply_decision -->
+            <rect x="45" y="746" width="360" height="68" rx="4" ry="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8" />
+            <text x="225" y="770" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">تنفيذ القرار وتحديث pan/tilt وطباعة التنبيه</text>
+            <text x="225" y="792" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" direction="ltr" fill="#1e293b">hw.apply_decision(decision)  [hardware.py]</text>
+
+            <!-- ================= LOOP BACK TO STEP 3 (while True) ================= -->
+            <!-- Left branch goes down to bottom bus -->
+            <polyline points="225,814 225,1072 685,1072" fill="none" stroke="#334155" stroke-width="1.7" />
+            <!-- Right branch joins bottom bus and returns to Step 3 -->
+            <polyline points="685,1014 685,1072 894,1072 894,314 708,314" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)" />
+            <rect x="822" y="455" width="90" height="40" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <text x="867" y="472" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">عودة إلى</text>
+            <text x="867" y="488" text-anchor="middle" font-size="11" font-family="Consolas, monospace" direction="ltr" fill="#1e3a8a">while True</text>
+          </svg>
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: تتبّع حدث حيّ (9 خطوات تفاعلية + صندوق الحالة الحية)           -->
+      <!-- ===================================================================== -->
+      <article id="tab-trace" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              تتبّع حدث حيّ: تشغيل ← كتابة <span class="code-term text-emerald-700">a</span> ← كتابة <span class="code-term text-emerald-700">drone</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">اضغط «الخطوة التالية» أو انقر على أي خطوة لمراقبة تغيّر المتغيرات في الذاكرة</p>
+          </div>
+          <!-- Step Controls -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="prevStepBtn" type="button"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
+              الخطوة السابقة
+            </button>
+            <button id="nextStepBtn" type="button"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-900 text-white hover:bg-blue-800 disabled:opacity-40 cursor-pointer">
+              الخطوة التالية
+            </button>
+            <button id="resetStepBtn" type="button"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 cursor-pointer">
+              إعادة البداية
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Column Layout: Steps on Right (RTL), Live State Box on Left -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Steps Column (8 cols) -->
+          <div class="lg:col-span-8 space-y-5">
+
+            <!-- Phase 1 -->
+            <div>
+              <div class="flex items-center gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-800 text-white">المرحلة 1</span>
+                <h3 class="text-sm font-bold text-slate-800">لحظة تشغيل <span class="code-term">python main.py</span></h3>
+              </div>
+              <div class="space-y-2.5 pr-2 border-r-2 border-slate-200">
+                <!-- Step 1 -->
+                <div data-step="1" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 1: إنشاء العتاد والأشرطة الأربعة</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-blue-50 text-blue-900 border border-blue-800/30 code-term">main.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    ينشئ <span class="code-term font-semibold">hw = FakeHardware()</span> فتبدأ الزوايا <span class="code-term">pan=0, tilt=0</span>، ويجهّز القاموس <span class="code-term">modes</span> بـ 4 كائنات جاهزة.
+                  </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div data-step="2" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 2: الدخول الآمن إلى وضع السكون</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700 border border-slate-500/30 code-term">mode_d.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يضبط <span class="code-term">current_mode = modes["d"]</span> ويستدعي <span class="code-term">mode_d.on_enter()</span>، ثم يدخل الحلقة <span class="code-term">while True</span> بانتظار أمرك.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div>
+              <div class="flex items-center gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-700 text-white">المرحلة 2</span>
+                <h3 class="text-sm font-bold text-slate-800">كتبتَ <span class="code-term text-emerald-700">"a"</span> وضغطت Enter</h3>
+              </div>
+              <div class="space-y-2.5 pr-2 border-r-2 border-emerald-200">
+                <!-- Step 3 -->
+                <div data-step="3" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 3: فحص شرط تبديل النمط (معين قرار)</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-blue-50 text-blue-900 border border-blue-800/30 code-term">main.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    الشرط <span class="code-term font-semibold">user_cmd in modes</span> نتيجته <strong class="text-emerald-700">نعم!</strong> لأن <span class="code-term">"a"</span> موجود في القاموس.
+                  </p>
+                </div>
+
+                <!-- Step 4 -->
+                <div data-step="4" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 4: خروج نظيف وإيقاف مؤقت للحركة</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-orange-50 text-orange-800 border border-orange-600/30 code-term">mode_d.py → hardware.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يستدعي <span class="code-term">mode_d.on_exit()</span> ثم يرسل <span class="code-term">hw.apply_decision(VEL 0, 0)</span> للتأكد من توقف المحركات قبل التبديل.
+                  </p>
+                </div>
+
+                <!-- Step 5 -->
+                <div data-step="5" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 5: تبديل الشريط إلى ModeA</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-emerald-50 text-emerald-800 border border-emerald-700/30 code-term">main.py → mode_a.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يصبح <span class="code-term">current_mode = modes["a"]</span> ويستدعي <span class="code-term">mode_a.on_enter()</span> فتُضبط الحالة الداخلية <span class="code-term font-semibold">state = "SCANNING"</span>.
+                  </p>
+                </div>
+
+                <!-- Step 6 -->
+                <div data-step="6" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 6: أول خطوة مسح وتنفيذها على العتاد</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-orange-50 text-orange-800 border border-orange-600/30 code-term">mode_a.py → hardware.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يستدعي <span class="code-term">mode_a.step(hw, "")</span> فيُرجع قرار المسح <span class="code-term">pan: 30</span>، وينفّذه <span class="code-term">hw.apply_decision</span> فتصبح <span class="code-term font-bold text-orange-700">hw.pan = +30°</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div>
+              <div class="flex items-center gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-orange-600 text-white">المرحلة 3</span>
+                <h3 class="text-sm font-bold text-slate-800">كتبتَ <span class="code-term text-orange-700">"drone"</span> وضغطت Enter</h3>
+              </div>
+              <div class="space-y-2.5 pr-2 border-r-2 border-orange-200">
+                <!-- Step 7 -->
+                <div data-step="7" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 7: فحص الشرط — البقاء داخل ModeA</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-blue-50 text-blue-900 border border-blue-800/30 code-term">main.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    الشرط <span class="code-term font-semibold">user_cmd in modes</span> نتيجته <strong class="text-red-700">لا!</strong> إذن لا نبدّل النمط، بل نمرّر الكلمة للنمط الفعّال (<span class="code-term">ModeA</span>).
+                  </p>
+                </div>
+
+                <!-- Step 8 -->
+                <div data-step="8" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 8: التحوّل إلى TRACKING وحساب الساعة</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-emerald-50 text-emerald-800 border border-emerald-700/30 code-term">mode_a.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يستدعي <span class="code-term">mode_a.step(hw, "drone")</span> ← تتغيّر الحالة إلى <span class="code-term font-semibold">TRACKING</span>، تسأل <span class="code-term">hw.get_clock_hour()</span> (عند 30° = <strong>الساعة 1</strong>)، وتُرجع قرار التتبع والإنذار.
+                  </p>
+                </div>
+
+                <!-- Step 9 -->
+                <div data-step="9" class="step-card cursor-pointer bg-white border border-slate-200 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">خطوة 9: تحريك المحركات وطباعة الإنذار</span>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-orange-50 text-orange-800 border border-orange-600/30 code-term">hardware.py</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    يستدعي <span class="code-term">hw.apply_decision(decision)</span> ← تصبح <span class="code-term font-bold text-orange-700">pan=+45°, tilt=+5°</span> ويُطبع الإنذار، ثم يعود البرنامج لانتظار الأمر التالي.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Live State Box Column (4 cols, sticky on desktop) -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-6">
+            <div class="bg-slate-900 text-slate-100 rounded-xl p-4 shadow-sm border border-slate-800">
+              <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-3">
+                <span class="text-xs font-bold text-slate-200">حالة الذاكرة الحية (Live State)</span>
+                <span id="stepBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white">خطوة 1 / 9</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between items-center bg-slate-800/70 rounded-lg px-3 py-2">
+                  <span class="text-slate-400">الملف المنفّذ الآن</span>
+                  <span id="stFile" class="code-term font-bold text-sky-300">main.py</span>
+                </div>
+
+                <div class="flex justify-between items-center bg-slate-800/70 rounded-lg px-3 py-2">
+                  <span class="text-slate-400 code-term">current_mode</span>
+                  <span id="stMode" class="code-term font-bold text-slate-200">None</span>
+                </div>
+
+                <div class="flex justify-between items-center bg-slate-800/70 rounded-lg px-3 py-2">
+                  <span class="text-slate-400 code-term">mode_a.state</span>
+                  <span id="stModeAState" class="code-term font-bold text-emerald-300">"SCANNING"</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="bg-slate-800/70 rounded-lg px-3 py-2 text-center">
+                    <div class="text-[11px] text-slate-400 code-term">hw.pan</div>
+                    <div id="stPan" class="code-term text-sm font-bold text-amber-300 mt-0.5">0°</div>
+                  </div>
+                  <div class="bg-slate-800/70 rounded-lg px-3 py-2 text-center">
+                    <div class="text-[11px] text-slate-400 code-term">hw.tilt</div>
+                    <div id="stTilt" class="code-term text-sm font-bold text-amber-300 mt-0.5">0°</div>
+                  </div>
+                </div>
+
+                <div class="bg-slate-950 rounded-lg p-3 border border-slate-800">
+                  <div class="text-[11px] text-slate-400 mb-1.5">آخر بطاقة قرار (<span class="code-term">decision</span>):</div>
+                  <pre id="stDecision" class="code-term text-[11px] text-emerald-300 whitespace-pre-wrap leading-relaxed w-full text-left">—</pre>
+                </div>
+
+                <div id="stNote" class="text-[11px] text-slate-300 bg-slate-800/50 border border-slate-700/70 rounded-lg px-3 py-2 leading-relaxed">
+                  تهيئة الكائنات الأساسية في الذاكرة قبل بدء الحلقة.
+                </div>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- Minimal Interactive Script (Tabs + Step-by-Step Live Trace) -->
+  <script>
+    (function () {
+      // --- 1. Tabs & Show-All Logic ---
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.chart-panel');
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const tabBar = document.getElementById('tabBar');
+
+      let activeTabId = 'tab-general';
+      let showAll = false;
+
+      function updateTabs() {
+        if (showAll) {
+          panels.forEach(p => p.classList.remove('hidden'));
+          tabBar.classList.add('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'العودة للتبويبات';
+          toggleAllBtn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+          toggleAllBtn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-300');
+        } else {
+          panels.forEach(p => {
+            if (p.id === activeTabId) p.classList.remove('hidden');
+            else p.classList.add('hidden');
+          });
+          tabBar.classList.remove('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'عرض الكل';
+          toggleAllBtn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+          toggleAllBtn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-300');
+
+          tabBtns.forEach(btn => {
+            const selected = btn.getAttribute('data-tab') === activeTabId;
+            if (selected) {
+              btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'font-semibold');
+              btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            } else {
+              btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900', 'font-semibold');
+              btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            }
+          });
+        }
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTabId = btn.getAttribute('data-tab');
+          showAll = false;
+          updateTabs();
+        });
+      });
+
+      toggleAllBtn.addEventListener('click', () => {
+        showAll = !showAll;
+        updateTabs();
+      });
+
+      // --- 2. Interactive 9-Step Live Trace Logic ---
+      const stepStates = {
+        1: {
+          file: 'main.py',
+          mode: 'None (قيد التهيئة)',
+          modeAState: '"SCANNING"',
+          pan: '0°',
+          tilt: '0°',
+          decision: '— (لم يُنشأ قرار بعد)',
+          note: 'إنشاء كائن العتاد hw وكائنات الأنماط الأربعة داخل القاموس modes.'
+        },
+        2: {
+          file: 'mode_d.py',
+          mode: 'ModeD (السكون)',
+          modeAState: '"SCANNING"',
+          pan: '0°',
+          tilt: '0°',
+          decision: '— (بانتظار input من المستخدم)',
+          note: 'استدعاء mode_d.on_enter() والوقوف عند Command > بانتظار أمرك.'
+        },
+        3: {
+          file: 'main.py',
+          mode: 'ModeD (السكون)',
+          modeAState: '"SCANNING"',
+          pan: '0°',
+          tilt: '0°',
+          decision: '— (فحص الشرط: "a" in modes == True)',
+          note: 'كتبتَ "a" -> الشرط صحيح، إذن سيبدأ main.py عملية تبديل الشريط.'
+        },
+        4: {
+          file: 'mode_d.py → hardware.py',
+          mode: 'ModeD (خروج)',
+          modeAState: '"SCANNING"',
+          pan: '0°',
+          tilt: '0°',
+          decision: '{"cmd": "VEL", "pan": 0, "tilt": 0, "alert": None}',
+          note: 'إغلاق ModeD بنظافة وإرسال أمر إيقاف مؤقت للعتاد قبل تركيب ModeA.'
+        },
+        5: {
+          file: 'main.py → mode_a.py',
+          mode: 'ModeA (درع السماء)',
+          modeAState: '"SCANNING"',
+          pan: '0°',
+          tilt: '0°',
+          decision: '{"cmd": "VEL", "pan": 0, "tilt": 0, "alert": None}',
+          note: 'أصبح current_mode يشير إلى كائن ModeA واستُدعيت mode_a.on_enter().'
+        },
+        6: {
+          file: 'mode_a.py → hardware.py',
+          mode: 'ModeA (درع السماء)',
+          modeAState: '"SCANNING"',
+          pan: '+30°',
+          tilt: '0°',
+          decision: '{"cmd": "VEL", "pan": 30, "tilt": 0, "alert": None}',
+          note: 'نفّذ ModeA أول خطوة مسح، وطبّقها hw.apply_decision فتقدّم الستيبر إلى +30°.'
+        },
+        7: {
+          file: 'main.py',
+          mode: 'ModeA (درع السماء)',
+          modeAState: '"SCANNING"',
+          pan: '+30°',
+          tilt: '0°',
+          decision: '— (فحص الشرط: "drone" in modes == False)',
+          note: 'كتبتَ "drone" -> ليس اسم نمط، إذن نبقى داخل ModeA ونمرّر له الحدث.'
+        },
+        8: {
+          file: 'mode_a.py',
+          mode: 'ModeA (درع السماء)',
+          modeAState: '"TRACKING"',
+          pan: '+30°',
+          tilt: '0°',
+          decision: '{"cmd": "VEL", "pan": 15, "tilt": 5,\n "alert": "DRONE DETECTED at 1 o\'clock!"}',
+          note: 'تغيّرت حالة ModeA إلى TRACKING وحسبت الساعة (30° ÷ 30 = الساعة 1).'
+        },
+        9: {
+          file: 'hardware.py',
+          mode: 'ModeA (درع السماء)',
+          modeAState: '"TRACKING"',
+          pan: '+45°',
+          tilt: '+5°',
+          decision: '{"cmd": "VEL", "pan": 15, "tilt": 5,\n "alert": "DRONE DETECTED at 1 o\'clock!"}',
+          note: 'حدّث hw الزوايا (+30+15=+45° و +5°) وطبع الإنذار، ثم عاد لانتظار الأمر التالي.'
+        }
+      };
+
+      const stepCards = document.querySelectorAll('.step-card');
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+      const resetBtn = document.getElementById('resetStepBtn');
+
+      const stepBadge = document.getElementById('stepBadge');
+      const stFile = document.getElementById('stFile');
+      const stMode = document.getElementById('stMode');
+      const stModeAState = document.getElementById('stModeAState');
+      const stPan = document.getElementById('stPan');
+      const stTilt = document.getElementById('stTilt');
+      const stDecision = document.getElementById('stDecision');
+      const stNote = document.getElementById('stNote');
+
+      let currentStep = 1;
+
+      function renderStep(stepNum) {
+        currentStep = Math.max(1, Math.min(9, stepNum));
+        const s = stepStates[currentStep];
+
+        stepCards.forEach(card => {
+          const num = parseInt(card.getAttribute('data-step'), 10);
+          if (num === currentStep) card.classList.add('active-step');
+          else card.classList.remove('active-step');
+        });
+
+        stepBadge.textContent = `خطوة ${currentStep} / 9`;
+        stFile.textContent = s.file;
+        stMode.textContent = s.mode;
+        stModeAState.textContent = s.modeAState;
+        stPan.textContent = s.pan;
+        stTilt.textContent = s.tilt;
+        stDecision.textContent = s.decision;
+        stNote.textContent = s.note;
+
+        prevBtn.disabled = currentStep === 1;
+        nextBtn.disabled = currentStep === 9;
+      }
+
+      stepCards.forEach(card => {
+        card.addEventListener('click', () => {
+          renderStep(parseInt(card.getAttribute('data-step'), 10));
+        });
+      });
+
+      prevBtn.addEventListener('click', () => renderStep(currentStep - 1));
+      nextBtn.addEventListener('click', () => renderStep(currentStep + 1));
+      resetBtn.addEventListener('click', () => renderStep(1));
+
+      updateTabs();
+      renderStep(1);
+    })();
+  </script>
+</body>
+</html>

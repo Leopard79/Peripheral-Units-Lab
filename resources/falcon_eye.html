@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المخططات التدفقية المعمارية — مشروع عين الصقر (Falcon Eye)</title>
+  <!-- Load Tailwind CSS for clean, minimalist layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f6f8fa] text-[#1e293b] antialiased min-h-screen" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+
+  <!-- Main Centered Container -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- Compact Header -->
+    <header class="bg-white border border-slate-200 rounded-xl px-5 py-4 mb-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900">
+          المخططات التدفقية المعمارية — مشروع عين الصقر (Falcon Eye)
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          معمارية القاعدة المشتركة + الأنماط القابلة للتركيب (A / B / C / D) + متحكم ESP32 ثنائي النواة
+        </p>
+      </div>
+      <button id="toggleAllBtn" type="button"
+        class="self-start sm:self-center px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0">
+        عرض جميع المخططات
+      </button>
+    </header>
+
+    <!-- Standard Flowchart Symbols Legend -->
+    <section class="bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 shadow-sm">
+      <div class="text-xs font-bold text-slate-600 mb-2.5">مفتاح رموز المخطط التدفقي القياسية (ISO / ANSI):</div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs text-slate-700">
+        <!-- 1. Terminator -->
+        <div class="flex items-center gap-2">
+          <svg width="46" height="26" viewBox="0 0 46 26" class="shrink-0">
+            <rect x="2" y="3" width="42" height="20" rx="10" ry="10" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5" />
+          </svg>
+          <span>بداية / نهاية</span>
+        </div>
+        <!-- 2. Input / Output -->
+        <div class="flex items-center gap-2">
+          <svg width="46" height="26" viewBox="0 0 46 26" class="shrink-0">
+            <polygon points="8,3 44,3 38,23 2,23" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.5" />
+          </svg>
+          <span>مدخلات / مخرجات</span>
+        </div>
+        <!-- 3. Process -->
+        <div class="flex items-center gap-2">
+          <svg width="46" height="26" viewBox="0 0 46 26" class="shrink-0">
+            <rect x="2" y="3" width="42" height="20" rx="3" ry="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+          </svg>
+          <span>عملية / معالجة</span>
+        </div>
+        <!-- 4. Decision -->
+        <div class="flex items-center gap-2">
+          <svg width="46" height="26" viewBox="0 0 46 26" class="shrink-0">
+            <polygon points="23,2 44,13 23,24 2,13" fill="#fef3c7" stroke="#1e293b" stroke-width="1.5" />
+          </svg>
+          <span>شرط / قرار (نعم/لا)</span>
+        </div>
+        <!-- 5. Predefined Module -->
+        <div class="flex items-center gap-2">
+          <svg width="46" height="26" viewBox="0 0 46 26" class="shrink-0">
+            <rect x="2" y="3" width="42" height="20" rx="2" ry="2" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="8" y1="3" x2="8" y2="23" stroke="#1e293b" stroke-width="1.3" />
+            <line x1="38" y1="3" x2="38" y2="23" stroke="#1e293b" stroke-width="1.3" />
+          </svg>
+          <span>وحدة فرعية جاهزة</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horizontal Tab Bar -->
+    <nav id="tabBar" class="flex flex-wrap gap-1.5 mb-4" aria-label="اختر المخطط التدفقي">
+      <button type="button" data-tab="tab-main" class="tab-btn px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition cursor-pointer bg-slate-800 text-white border-slate-800">
+        1. الهيكل العام (Main)
+      </button>
+      <button type="button" data-tab="tab-mode-a" class="tab-btn px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        2. النظام A (درع السماء)
+      </button>
+      <button type="button" data-tab="tab-mode-b" class="tab-btn px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        3. النظام B (العين العمياء)
+      </button>
+      <button type="button" data-tab="tab-mode-c" class="tab-btn px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        4. النظام C (المنظار)
+      </button>
+      <button type="button" data-tab="tab-mode-d" class="tab-btn px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        5. النظام D (السكون)
+      </button>
+      <button type="button" data-tab="tab-esp32" class="tab-btn px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        6. متحكم ESP32 (النواتان)
+      </button>
+    </nav>
+
+    <!-- Charts Container -->
+    <main class="space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: الهيكل العام للمشروع (main.py)                                  -->
+      <!-- ===================================================================== -->
+      <article id="tab-main" class="chart-panel bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">1. الهيكل العام للمشروع — رحلة إطار واحد كل 33ms في (main.py)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">المنسّق الرئيسي</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 860 850" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+
+            <!-- 1. Start Oval -->
+            <rect x="360" y="18" width="220" height="46" rx="23" ry="23" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">بداية التشغيل</text>
+            <line x1="470" y1="64" x2="470" y2="94" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- 2. Subroutine: Init core -->
+            <rect x="240" y="96" width="460" height="54" rx="4" ry="4" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.8" />
+            <line x1="254" y1="96" x2="254" y2="150" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="686" y1="96" x2="686" y2="150" stroke="#1e293b" stroke-width="1.5" />
+            <text x="470" y="119" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">تهيئة الطبقة المشتركة (core)</text>
+            <text x="470" y="139" text-anchor="middle" font-size="12" fill="#334155">الكاميرا + جسر ESP32 + الصوت + الويب</text>
+            <line x1="470" y1="150" x2="470" y2="184" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- 3. Input Parallelogram: Read mode switch commands -->
+            <polygon points="278,186 680,186 662,238 260,238" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="217" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">قراءة أوامر التبديل (صوت Vosk أو تطبيق الجوال)</text>
+            <line x1="470" y1="238" x2="470" y2="272" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- 4. Decision 1: Mode switch requested? -->
+            <polygon points="470,274 595,324 470,374 345,324" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="320" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل طُلِب</text>
+            <text x="470" y="339" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">تغيير النمط؟</text>
+
+            <!-- Yes branch (left) -> Clean switch -->
+            <polyline points="345,324 275,324" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+            <rect x="294" y="302" width="34" height="19" rx="4" fill="#ffffff" />
+            <text x="311" y="316" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="35" y="295" width="238" height="58" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="154" y="319" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">تبديل نظيف بين الأنماط:</text>
+            <text x="154" y="339" text-anchor="middle" font-size="11.5" fill="#334155">on_exit() للقديم ← on_enter() للجديد</text>
+
+            <!-- Join back to main flow -->
+            <polyline points="154,353 154,398 468,398" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- No branch (down) -->
+            <line x1="470" y1="374" x2="470" y2="420" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+            <rect x="478" y="378" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="490" y="391" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- 5. Decision 2: Is current mode D? -->
+            <polygon points="470,422 600,472 470,522 340,472" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="468" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل النمط الحالي</text>
+            <text x="470" y="487" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هو D (سكون)؟</text>
+
+            <!-- Yes branch (left) -> mode_d_standby -->
+            <polyline points="340,472 275,472" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+            <rect x="292" y="450" width="34" height="19" rx="4" fill="#ffffff" />
+            <text x="309" y="464" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="35" y="443" width="238" height="58" rx="4" ry="4" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.8" />
+            <line x1="47" y1="443" x2="47" y2="501" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="261" y1="443" x2="261" y2="501" stroke="#1e293b" stroke-width="1.5" />
+            <text x="154" y="467" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">تشغيل mode_d_standby</text>
+            <text x="154" y="487" text-anchor="middle" font-size="11.5" fill="#334155">توفير الطاقة + استماع فقط</text>
+
+            <!-- Mode D loops back up to Input (left side) -->
+            <polyline points="35,472 16,472 16,212 268,212" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- No branch (down) -->
+            <line x1="470" y1="522" x2="470" y2="558" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+            <rect x="478" y="528" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="490" y="541" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- 6. Input Parallelogram: Capture frame + read stepper angle -->
+            <polygon points="248,560 710,560 692,612 230,612" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="591" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">التقاط إطار جديد (camera_service) + قراءة زاوية الستيبر من ESP32</text>
+            <line x1="470" y1="612" x2="470" y2="644" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- 7. Subroutine: active_mode.step() -->
+            <rect x="240" y="646" width="460" height="58" rx="4" ry="4" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.8" />
+            <line x1="254" y1="646" x2="254" y2="704" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="686" y1="646" x2="686" y2="704" stroke="#1e293b" stroke-width="1.5" />
+            <text x="470" y="671" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">تمرير الإطار للنمط الفعّال فقط: active_mode.step()</text>
+            <text x="470" y="691" text-anchor="middle" font-size="12" fill="#475569">(يعمل نمط واحد فقط في كل لحظة: A أو B أو C)</text>
+            <line x1="470" y1="704" x2="470" y2="736" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr1)" />
+
+            <!-- 8. Output Parallelogram: Distribute outputs -->
+            <polygon points="238,738 720,738 702,792 220,792" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="762" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">توزيع المخرجات الموحّدة (ModeOutput):</text>
+            <text x="470" y="781" text-anchor="middle" font-size="12" fill="#334155">أمر حركة لـ ESP32 + تنبيه صوتي/شبكي + تحديث الجوال</text>
+
+            <!-- Loop arrow back up on the right side -->
+            <polyline points="470,792 470,824 790,824 790,212 673,212" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr1)" />
+            <rect x="736" y="495" width="108" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <text x="790" y="511" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">تكرار كل 33ms</text>
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          ملف <code>main.py</code> لا يعرف معادلات كالمان ولا تفاصيل الأنماط؛ مهمته فقط فتح العتاد مرة واحدة، ثم في كل إطار (كل 33ms) يسأل هل تغيّر النمط، ويمرّر الصورة للنمط الفعّال فقط ويوزّع مخرجاته إلى المحركات والصوت والجوال.
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: النظام A — درع السماء (Mode A — Anti-Drone)                     -->
+      <!-- ===================================================================== -->
+      <article id="tab-mode-a" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">2. النظام A: درع السماء (Mode A — Anti-Drone)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">نواة المشروع</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 880 960" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+
+            <!-- 1. Start Oval -->
+            <rect x="440" y="16" width="240" height="44" rx="22" ry="22" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="43" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">دخول النظام A (تفعيل المسح)</text>
+            <line x1="560" y1="60" x2="560" y2="88" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- 2. Process: 2-Layer Scan -->
+            <rect x="395" y="90" width="330" height="46" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="118" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">مسح متعرّج بمستويين (-170° ↔ +170°)</text>
+            <line x1="560" y1="136" x2="560" y2="166" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- 3. Input Parallelogram: Capture frame -->
+            <polygon points="388,168 750,168 732,216 370,216" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="197" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">التقاط إطار جديد (مع تخطّي الصور المكرّرة)</text>
+            <line x1="560" y1="216" x2="560" y2="246" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- 4. Process: YOLO detection -->
+            <rect x="395" y="248" width="330" height="46" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="276" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">كشف المسيّرات بنموذج YOLO (drone_v6)</text>
+            <line x1="560" y1="294" x2="560" y2="326" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- 5. Decision 1: Drone confirmed (3 of 5)? -->
+            <polygon points="560,328 700,380 560,432 420,380" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="375" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل الدرون مؤكّد؟</text>
+            <text x="560" y="394" text-anchor="middle" font-size="12" fill="#334155">(3 من 5 إطارات)</text>
+
+            <!-- NO branch (left) -> Decision: Was tracking? -->
+            <polyline points="420,380 315,380" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="355" y="358" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="367" y="371" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- Decision 2 (Left): Was tracking? -->
+            <polygon points="205,332 313,380 205,428 97,380" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="205" y="376" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل كان قيد</text>
+            <text x="205" y="394" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">التتبع؟</text>
+
+            <!-- Was tracking? NO -> back to Scan -->
+            <polyline points="205,332 205,113 393,113" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="193" y="210" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="205" y="223" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- Was tracking? YES -> COASTING -->
+            <line x1="205" y1="428" x2="205" y2="466" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="213" y="436" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="229" y="449" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="85" y="468" width="240" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="205" y="490" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">استمرار بكبح السرعة</text>
+            <text x="205" y="509" text-anchor="middle" font-size="11.5" fill="#334155">(COASTING لـ 0.8ث)</text>
+            <line x1="205" y1="520" x2="205" y2="552" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- Decision 3 (Left): Re-appeared? -->
+            <polygon points="205,554 313,600 205,646 97,600" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="205" y="596" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل عاد</text>
+            <text x="205" y="614" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">للظهور؟</text>
+
+            <!-- Re-appeared? YES -> Joins Tracking -->
+            <polyline points="313,600 355,600 355,512 388,512" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="319" y="578" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="335" y="591" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <!-- Re-appeared? NO -> Local Search -> Back to Scan -->
+            <line x1="205" y1="646" x2="205" y2="682" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="213" y="653" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="225" y="666" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <rect x="85" y="684" width="240" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="205" y="706" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">بحث محلي ضيّق</text>
+            <text x="205" y="725" text-anchor="middle" font-size="11.5" fill="#334155">(±15° لمدة 2ث ثم عودة للمسح)</text>
+
+            <!-- Local search loop back to Scan on far left -->
+            <polyline points="85,710 26,710 26,113 393,113" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- YES branch (down) from Drone Confirmed -> tracking_math Subroutine -->
+            <line x1="560" y1="432" x2="560" y2="478" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="568" y="443" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="584" y="456" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <!-- 6. Subroutine: tracking_math -->
+            <rect x="390" y="480" width="340" height="64" rx="4" ry="4" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.8" />
+            <line x1="404" y1="480" x2="404" y2="544" stroke="#1e293b" stroke-width="1.5" />
+            <line x1="716" y1="480" x2="716" y2="544" stroke="#1e293b" stroke-width="1.5" />
+            <text x="560" y="505" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">وحدة tracking_math</text>
+            <text x="560" y="527" text-anchor="middle" font-size="12" fill="#334155">كالمان السريع + PD+FF + Deadzone + حساب الساعة</text>
+            <line x1="560" y1="544" x2="560" y2="584" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- 7. Decision 4: Near wire limit (±175°)? -->
+            <polygon points="560,586 705,638 560,690 415,638" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="633" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل اقترب من حد</text>
+            <text x="560" y="652" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">السلك (±175°)؟</text>
+
+            <!-- YES branch (right) -> Stop at limit + alert -->
+            <polyline points="705,638 740,638 740,700" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="708" y="616" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="724" y="629" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="625" y="702" width="225" height="60" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="737" y="725" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">إيقاف الدوران عند الحد</text>
+            <text x="737" y="745" text-anchor="middle" font-size="11.5" fill="#b91c1c">+ إنذار: الدرون خلفك (الساعة 6)</text>
+
+            <!-- Join to Output -->
+            <polyline points="737,762 737,800 562,800" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+
+            <!-- NO branch (down) -> Output -->
+            <line x1="560" y1="690" x2="560" y2="824" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr2)" />
+            <rect x="568" y="715" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="580" y="728" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- 8. Output Parallelogram -->
+            <polygon points="348,826 790,826 772,888 330,888" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="560" y="852" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">إرسال أمر سرعة (VEL) لـ ESP32</text>
+            <text x="560" y="872" text-anchor="middle" font-size="12" fill="#334155">+ تنبيه صوتي و ESP-NOW (بنظام تهدئة Cooldown)</text>
+
+            <!-- Loop arrow back to Capture Frame on far right -->
+            <polyline points="560,888 560,928 864,928 864,192 742,192" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr2)" />
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          يمسح النظام السماء بمستويين، ولا يطلق الإنذار أو يبدأ الملاحقة إلا بعد تأكيد الدرون (3 من 5 إطارات). أثناء الملاحقة يتكفل <code>tracking_math</code> بالحسابات الدقيقة، وإذا اختفى الدرون مؤقتاً يمرّ بمرحلتَي <code>COASTING</code> ثم بحث محلي ضيّق قبل العودة للمسح الواسع.
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: النظام B — العين العمياء (Mode B — Blind-Spot Guard)            -->
+      <!-- ===================================================================== -->
+      <article id="tab-mode-b" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">3. النظام B: العين العمياء (Mode B — Blind-Spot Guard)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">توجيه ثم قفل ومراقبة</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 860 690" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+
+            <!-- 1. Start Oval -->
+            <rect x="310" y="18" width="240" height="44" rx="22" ry="22" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="430" y="45" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">دخول النظام B (وضع التوجيه)</text>
+            <line x1="430" y1="62" x2="430" y2="96" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+
+            <!-- 2. Input Parallelogram -->
+            <polygon points="248,98 630,98 612,148 230,148" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="430" y="128" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">التقاط إطار من الكاميرا + قراءة أوامر الجوال</text>
+            <line x1="430" y1="148" x2="430" y2="184" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+
+            <!-- 3. Decision 1: Did soldier lock angle? -->
+            <polygon points="430,186 565,238 430,290 295,238" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="430" y="233" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل قفل الجندي</text>
+            <text x="430" y="252" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">الزاوية؟</text>
+
+            <!-- NO branch (Right: Aiming via Joystick) -->
+            <polyline points="565,238 665,238 665,302" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+            <rect x="595" y="216" width="66" height="19" rx="4" fill="#ffffff" />
+            <text x="628" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا (توجيه)</text>
+
+            <polygon points="548,304 800,304 782,356 530,356" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="665" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">قراءة حركة Joystick من الجوال</text>
+            <line x1="665" y1="356" x2="665" y2="398" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+
+            <polygon points="548,400 800,400 782,452 530,452" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="665" y="431" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">إرسال أمر سرعة (VEL) لتحريك الكاميرا</text>
+
+            <!-- Right branch loops back up to top Input -->
+            <polyline points="665,452 665,490 832,490 832,123 622,123" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+
+            <!-- YES branch (Left: Guarding & Person Detection) -->
+            <polyline points="295,238 220,238 220,302" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+            <rect x="225" y="216" width="66" height="19" rx="4" fill="#ffffff" />
+            <text x="258" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم (مراقبة)</text>
+
+            <rect x="75" y="304" width="290" height="54" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="220" y="327" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">تثبيت الكاميرا على الزاوية (POS)</text>
+            <text x="220" y="346" text-anchor="middle" font-size="12" fill="#334155">+ تشغيل YOLO للأشخاص (yolov8n)</text>
+            <line x1="220" y1="358" x2="220" y2="394" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+
+            <!-- Decision 2: Person detected? -->
+            <polygon points="220,396 345,446 220,496 95,446" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="220" y="442" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل رُصد شخص</text>
+            <text x="220" y="460" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">أو متسلّل؟</text>
+
+            <!-- NO -> loop back to top Input -->
+            <polyline points="95,446 32,446 32,123 238,123" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+            <rect x="46" y="424" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="58" y="437" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- YES -> Alert Output -->
+            <line x1="220" y1="496" x2="220" y2="540" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr3)" />
+            <rect x="228" y="506" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="244" y="519" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <polygon points="88,542 370,542 352,602 70,602" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="220" y="568" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">تنبيه صوتي هادئ + إرسال لقطة</text>
+            <text x="220" y="587" text-anchor="middle" font-size="12" fill="#334155">المتسلّل للجوال (مع Cooldown)</text>
+
+            <!-- Output loops back up to top Input -->
+            <polyline points="220,602 220,646 32,646 32,446" fill="none" stroke="#1e293b" stroke-width="1.7" />
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          يمرّ النظام B بمرحلتين واضحتين فقط: أولاً يوجّه الجندي الكاميرا عبر <code>Joystick</code> الجوال نحو الزاوية العمياء، وعندما يضغط «قفل الزاوية» تثبت الكاميرا ويبدأ نموذج كشف الأشخاص الخفيف (<code>yolov8n</code>) بالمراقبة وإرسال اللقطة والتنبيه عند أي تسلّل.
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: النظام C — المنظار التكتيكي (Mode C — Periscope)               -->
+      <!-- ===================================================================== -->
+      <article id="tab-mode-c" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">4. النظام C: المنظار التكتيكي (Mode C — Periscope Live Stream)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">بث مباشر بأقل تأخير</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 820 610" class="w-full h-auto max-w-3xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+
+            <!-- 1. Start Oval -->
+            <rect x="280" y="18" width="260" height="44" rx="22" ry="22" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="45" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">دخول النظام C (البث المباشر)</text>
+            <line x1="410" y1="62" x2="410" y2="96" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr4)" />
+
+            <!-- 2. Input: Capture live frame -->
+            <polygon points="228,98 610,98 592,150 210,150" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="129" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">التقاط إطار حي من الكاميرا (30 FPS)</text>
+            <line x1="410" y1="150" x2="410" y2="184" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr4)" />
+
+            <!-- 3. Input: Read Joystick -->
+            <polygon points="228,186 610,186 592,238 210,238" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="217" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">قراءة حركة Joystick من شاشة الجوال</text>
+            <line x1="410" y1="238" x2="410" y2="272" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr4)" />
+
+            <!-- 4. Output: Send VEL to ESP32 -->
+            <polygon points="218,274 620,274 602,326 200,326" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="305" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">إرسال أمر سرعة (VEL) لـ ESP32 ضمن حد ±175°</text>
+            <line x1="410" y1="326" x2="410" y2="360" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr4)" />
+
+            <!-- 5. Process: Draw simple HUD -->
+            <rect x="220" y="362" width="380" height="50" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="392" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">رسم مؤشر الزاوية والاتجاه (HUD بسيط)</text>
+            <line x1="410" y1="412" x2="410" y2="446" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr4)" />
+
+            <!-- 6. Output: Stream MJPEG -->
+            <polygon points="218,448 620,448 602,500 200,500" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="410" y="479" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">بث الفيديو الحي مباشرة للهاتف (MJPEG Stream)</text>
+
+            <!-- Loop arrow back up -->
+            <polyline points="410,500 410,552 695,552 695,124 602,124" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr4)" />
+            <rect x="635" y="320" width="120" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <text x="695" y="336" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">مستمر حتى تغيير النمط</text>
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          أبسط وأسرع نمط في النظام؛ يوقف نماذج الذكاء الاصطناعي افتراضياً ليعطي أعلى سلاسة بث حي (<code>MJPEG</code>) على شاشة الهاتف مع تحكم يدوي فوري بالكاميرا من وراء ساتر، مع بقاء حماية السلك (<code>±175°</code>) فعّالة تلقائياً داخل <code>ESP32</code>.
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 5: النظام D — السكون الآمن (Mode D — Standby)                      -->
+      <!-- ===================================================================== -->
+      <article id="tab-mode-d" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">5. النظام D: السكون الآمن (Mode D — Standby)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium">حفظ الطاقة والاستماع</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 860 760" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+            </defs>
+
+            <!-- 1. Start Oval -->
+            <rect x="350" y="18" width="240" height="44" rx="22" ry="22" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="45" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">دخول النظام D (السكون)</text>
+            <line x1="470" y1="62" x2="470" y2="94" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+
+            <!-- 2. Output: HOME then SLEEP -->
+            <polygon points="278,96 680,96 662,148 260,148" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="127" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">إرسال أمر HOME (العودة لـ 0°) ثم SLEEP لـ ESP32</text>
+            <line x1="470" y1="148" x2="470" y2="180" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+
+            <!-- 3. Process: Stop camera & YOLO -->
+            <rect x="275" y="182" width="390" height="48" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="211" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f172a">إيقاف الكاميرا وإيقاف نماذج YOLO لتوفير الطاقة</text>
+            <line x1="470" y1="230" x2="470" y2="264" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+
+            <!-- 4. Input: Passive listening -->
+            <polygon points="268,266 690,266 672,318 250,318" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="297" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">استماع فقط: الميكروفون (Vosk) + إنذارات الفرقة (ESP-NOW)</text>
+            <line x1="470" y1="318" x2="470" y2="352" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+
+            <!-- 5. Decision 1: Squad alert received? -->
+            <polygon points="470,354 605,404 470,454 335,404" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="400" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل وصل إنذار</text>
+            <text x="470" y="419" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">من الفرقة؟</text>
+
+            <!-- YES branch (left) -> Speak alert -->
+            <polyline points="335,404 275,404" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+            <rect x="288" y="382" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="304" y="395" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <polygon points="52,374 282,374 264,434 34,434" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8" />
+            <text x="158" y="400" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">نطق تنبيه الفرقة عبر السماعة</text>
+            <text x="158" y="419" text-anchor="middle" font-size="12" fill="#334155">وعرضه على الجوال</text>
+
+            <!-- Join back down -->
+            <polyline points="158,434 158,482 468,482" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+
+            <!-- NO branch (down) -->
+            <line x1="470" y1="454" x2="470" y2="514" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+            <rect x="478" y="460" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="490" y="473" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- 6. Decision 2: Requested mode A/B/C? -->
+            <polygon points="470,516 610,568 470,620 330,568" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="563" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">هل طُلِب تفعيل</text>
+            <text x="470" y="582" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">نمط (A / B / C)؟</text>
+
+            <!-- NO branch (right) -> Loop back to Passive Listening -->
+            <polyline points="610,568 770,568 770,292 683,292" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr5)" />
+            <rect x="665" y="546" width="24" height="18" rx="4" fill="#ffffff" />
+            <text x="677" y="559" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- YES branch (down) -> End Oval -->
+            <line x1="470" y1="620" x2="470" y2="664" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arr5)" />
+            <rect x="478" y="630" width="32" height="18" rx="4" fill="#ffffff" />
+            <text x="494" y="643" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="305" y="666" width="330" height="48" rx="24" ry="24" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+            <text x="470" y="695" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">الخروج من السكون وتشغيل النمط المطلوب</text>
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          يعيد المنصة أولاً إلى الصفر (<code>0°</code>) لحماية الأسلاك قبل الإطفاء، ثم يوقف الكاميرا و<code>YOLO</code> لتوفير البطارية، مع بقاء الجندي متصلاً بالفرقة ومستمعاً لأوامره الصوتية للعودة الفورية لأي نمط.
+        </div>
+      </article>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 6: متحكم ESP32 — المعالجة على النواتين (FreeRTOS)                 -->
+      <!-- ===================================================================== -->
+      <article id="tab-esp32" class="chart-panel hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+        <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">6. متحكم ESP32 — المعالجة المستقلة على النواتين (FreeRTOS)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-medium">حماية الستيبر من تعطيل الشبكة</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 900 760" class="w-full h-auto max-w-4xl mx-auto block" style="font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;">
+            <defs>
+              <marker id="arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+              </marker>
+              <marker id="arrDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+              </marker>
+            </defs>
+
+            <!-- Swimlane Containers -->
+            <!-- Right Lane (RTL First): Core 1 -->
+            <rect x="465" y="14" width="420" height="726" rx="10" ry="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+            <rect x="465" y="14" width="420" height="40" rx="10" ry="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="675" y="39" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">النواة 1 — الزمن الحقيقي والحركة (أولوية قصوى)</text>
+
+            <!-- Left Lane (RTL Second): Core 0 -->
+            <rect x="15" y="14" width="380" height="726" rx="10" ry="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+            <rect x="15" y="14" width="380" height="40" rx="10" ry="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="205" y="39" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f172a">النواة 0 — الشبكة والاتصالات (مستقلة)</text>
+
+            <!-- ================= CORE 1 FLOW (RIGHT LANE) ================= -->
+            <!-- 1. Start Oval -->
+            <rect x="575" y="74" width="200" height="40" rx="20" ry="20" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.7" />
+            <text x="675" y="99" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">بدء حلقة الحركة</text>
+            <line x1="675" y1="114" x2="675" y2="144" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 2. Input: Serial command -->
+            <polygon points="522,146 842,146 826,196 506,196" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.7" />
+            <text x="675" y="168" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">استقبال سطر سيريال غير حاجز</text>
+            <text x="675" y="186" text-anchor="middle" font-size="11.5" fill="#334155">(VEL / POS / HOME / SLEEP)</text>
+            <line x1="675" y1="196" x2="675" y2="228" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 3. Decision: Watchdog > 500ms? -->
+            <polygon points="675,230 795,280 675,330 555,280" fill="#fef3c7" stroke="#1e293b" stroke-width="1.7" />
+            <text x="675" y="275" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل مرّ &gt; 500ms</text>
+            <text x="675" y="294" text-anchor="middle" font-size="12" fill="#334155">بلا أوامر؟ (Watchdog)</text>
+
+            <!-- YES (right) -> Brake stepper -->
+            <polyline points="795,280 822,280 822,366" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+            <rect x="798" y="259" width="30" height="17" rx="4" fill="#f8fafc" />
+            <text x="813" y="272" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="698" y="368" width="172" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.7" />
+            <text x="784" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">فرملة الستيبر فوراً</text>
+            <text x="784" y="408" text-anchor="middle" font-size="11.5" fill="#334155">إلى سرعة 0 (أمان)</text>
+
+            <!-- NO (left) -> Enforce ±175° limit -->
+            <polyline points="555,280 545,280 545,366" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+            <rect x="526" y="259" width="22" height="17" rx="4" fill="#f8fafc" />
+            <text x="537" y="272" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <rect x="480" y="368" width="190" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.7" />
+            <text x="575" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">فرض حد الأمان الميكانيكي</text>
+            <text x="575" y="408" text-anchor="middle" font-size="11.5" fill="#334155">(±175° لحماية الأسلاك)</text>
+
+            <!-- Join both branches to Update Motors -->
+            <polyline points="784,420 784,448 675,448" fill="none" stroke="#1e293b" stroke-width="1.6" />
+            <polyline points="575,420 575,448 675,448 675,476" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 4. Process: Update Stepper + Tilt + MPU-6050 -->
+            <rect x="495" y="478" width="360" height="56" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.7" />
+            <text x="675" y="502" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">تحديث الستيبر (عدّاد الخطوات) + سيرفو Tilt</text>
+            <text x="675" y="522" text-anchor="middle" font-size="12" fill="#334155">+ حلقة الموازنة (MPU-6050)</text>
+            <line x1="675" y1="534" x2="675" y2="568" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 5. Output: Send current stepper angle -->
+            <polygon points="522,570 842,570 826,620 506,620" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.7" />
+            <text x="675" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">إرسال زاوية الستيبر الحالية إلى بايثون</text>
+
+            <!-- Loop back up inside Core 1 -->
+            <polyline points="675,620 675,686 874,686 874,171 836,171" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- ================= CORE 0 FLOW (LEFT LANE) ================= -->
+            <!-- 1. Start Oval -->
+            <rect x="95" y="74" width="220" height="40" rx="20" ry="20" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.7" />
+            <text x="205" y="99" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">بدء مهمة الاتصالات (Comms)</text>
+            <line x1="205" y1="114" x2="205" y2="152" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 2. Process: Read FreeRTOS Queue -->
+            <rect x="55" y="154" width="300" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.7" />
+            <text x="205" y="177" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">قراءة طابور الإنذارات المشترك</text>
+            <text x="205" y="196" text-anchor="middle" font-size="11.5" fill="#334155">(FreeRTOS Queue)</text>
+            <line x1="205" y1="206" x2="205" y2="250" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- 3. Decision: Alert for squad? -->
+            <polygon points="205,252 325,302 205,352 85,302" fill="#fef3c7" stroke="#1e293b" stroke-width="1.7" />
+            <text x="205" y="298" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">هل يوجد إنذار</text>
+            <text x="205" y="317" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">للفرقة؟</text>
+
+            <!-- YES (down) -> HMAC-SHA256 & Broadcast -->
+            <line x1="205" y1="352" x2="205" y2="404" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+            <rect x="213" y="366" width="30" height="18" rx="4" fill="#f8fafc" />
+            <text x="228" y="379" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">نعم</text>
+
+            <rect x="55" y="406" width="300" height="52" rx="4" ry="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.7" />
+            <text x="205" y="429" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">توقيع HMAC-SHA256</text>
+            <text x="205" y="448" text-anchor="middle" font-size="12" fill="#334155">وبث الحزمة عبر ESP-NOW</text>
+            <line x1="205" y1="458" x2="205" y2="508" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- NO (left) -> Receive peer packets -->
+            <polyline points="85,302 36,302 36,536 58,536" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+            <rect x="44" y="282" width="22" height="17" rx="4" fill="#f8fafc" />
+            <text x="55" y="295" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b91c1c">لا</text>
+
+            <!-- 4. Input/Output: Receive peer packets -->
+            <polygon points="68,510 356,510 340,564 52,564" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.7" />
+            <text x="205" y="534" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">استقبال حزم الجنود (ESP-NOW)</text>
+            <text x="205" y="552" text-anchor="middle" font-size="11.5" fill="#334155">وتمريرها إلى بايثون</text>
+
+            <!-- Loop back up inside Core 0 -->
+            <polyline points="205,564 205,686 380,686 380,180 357,180" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr6)" />
+
+            <!-- ================= DASHED QUEUE BRIDGE BETWEEN CORES ================= -->
+            <line x1="510" y1="180" x2="357" y2="180" stroke="#6366f1" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrDash)" />
+            <rect x="372" y="118" width="116" height="44" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="1.2" />
+            <text x="430" y="137" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730a3">طابور آمن (Queue)</text>
+            <text x="430" y="153" text-anchor="middle" font-size="10.5" fill="#4338ca">بدون تعطيل الستيبر</text>
+          </svg>
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">الفكرة الأساسية:</strong>
+          بفصل النواتين، لا ينتظر محرك الستيبر أبداً انتهاء تشفير أو إرسال حزم <code>ESP-NOW</code>؛ فالنواة 1 مكرّسة بالكامل لنبضات الحركة وحماية <code>±175°</code> ومؤقت الأمان <code>500ms</code>، بينما تتولى النواة 0 الشبكة عبر طابور آمن مشترك.
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- Minimal, Error-Free Tab & Overview Script -->
+  <script>
+    (function () {
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.chart-panel');
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const tabBar = document.getElementById('tabBar');
+
+      let activeTabId = 'tab-main';
+      let showAll = false;
+
+      function updateView() {
+        if (showAll) {
+          panels.forEach(p => p.classList.remove('hidden'));
+          tabBar.classList.add('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'العودة لعرض التبويبات';
+          toggleAllBtn.classList.add('bg-slate-800', 'text-white', 'border-slate-800');
+          toggleAllBtn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-300');
+        } else {
+          panels.forEach(p => {
+            if (p.id === activeTabId) p.classList.remove('hidden');
+            else p.classList.add('hidden');
+          });
+          tabBar.classList.remove('opacity-50', 'pointer-events-none');
+          toggleAllBtn.textContent = 'عرض جميع المخططات';
+          toggleAllBtn.classList.remove('bg-slate-800', 'text-white', 'border-slate-800');
+          toggleAllBtn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-300');
+
+          tabBtns.forEach(btn => {
+            const isSelected = btn.getAttribute('data-tab') === activeTabId;
+            if (isSelected) {
+              btn.classList.add('bg-slate-800', 'text-white', 'border-slate-800', 'font-semibold');
+              btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            } else {
+              btn.classList.remove('bg-slate-800', 'text-white', 'border-slate-800', 'font-semibold');
+              btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'font-medium');
+            }
+          });
+        }
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTabId = btn.getAttribute('data-tab');
+          showAll = false;
+          updateView();
+        });
+      });
+
+      toggleAllBtn.addEventListener('click', () => {
+        showAll = !showAll;
+        updateView();
+      });
+
+      updateView();
+    })();
+  </script>
+</body>
+</html>
