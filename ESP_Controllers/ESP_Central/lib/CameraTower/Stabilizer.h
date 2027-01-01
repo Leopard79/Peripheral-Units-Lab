@@ -10,6 +10,7 @@ struct PIDAxis {
     float ki = 0.0f;
     float kd = 0.0f;
     float integral = 0.0f;
+    float dFilt = 0.0f;   // مرشح تمرير منخفض للحد التفاضلي
 };
 
 struct MPUData {
@@ -66,16 +67,13 @@ public:
     MPUData getMPUData() const;
 
     // ───────── إضافات التشخيص والمعايرة وإيقاف المحركين (النمط D) ─────────
-    // تشخيص الحساس
     bool     isHealthy() const;
     uint32_t getRecoveryCount() const;
 
-    // معايرة الجيروسكوب عند الطلب (غير حاجبة)
     bool calibrateGyro();
     bool isCalibrating() const;
     bool lastCalibrationOk() const;
 
-    // إيقاف وتشغيل المحركين (النمط D)
     void park();
     bool isParked() const;
     bool release();
@@ -89,7 +87,6 @@ private:
         RELEASED
     };
 
-    // دوال داخلية مساعدة تُنفّذ في Stabilizer.cpp
     void readAndFilterIMU(float dt);
     void seedAnglesFromAccel();
     void runStabilization(float dt);
@@ -102,7 +99,7 @@ private:
                      float dt,
                      float minOut,
                      float maxOut);
-    void writeServoFloat(Servo &servo, float angleDeg, float minDeg, float maxDeg, int &lastPulseUs);
+    void writeServoFloat(ESP32PWM &pwm, float angleDeg, float minDeg, float maxDeg, float &lastPulseUs);
     bool pingMPU();
     bool checkMPUHealth();
     void recoverI2C();
@@ -149,40 +146,47 @@ private:
     float _targetRoll = 0.0f;
 
     bool _upsideDown = true;
-    float _alpha = 0.98f; // معامل المرشح التكميلي
+    float _alpha = 0.98f;
     int8_t _gxSign = -1;
     int8_t _gySign = -1;
 
-    // المحركات والمتحكم
-    Servo _pitchServo;
-    Servo _rollServo;
+    // قنوات PWM عالية الدقة (16-bit على Timer 0 بدلاً من 10-bit الافتراضية)
+    ESP32PWM _pitchPwm;
+    ESP32PWM _rollPwm;
 
-    //                kp      ki      kd     integral
-    PIDAxis _pitchPID{0.30f, 13.00f, 0.010f, 0.0f};
-    PIDAxis _rollPID {0.12f,  4.50f, 0.005f, 0.0f};
+    // ثوابت PID المحسوبة من نموذج النظام (FOPDT + SIMC):
+    //                kp      ki      kd      integral  dFilt
+    PIDAxis _pitchPID{0.60f, 12.50f, 0.008f,  0.0f,     0.0f};
+    // ملاحظة لـ Roll: القيمة 0.85/13.50 آمنة مع الخلوص الحالي (1.37°).
+    // بعد شدّ الوصلات الميكانيكية يمكنك رفعها إلى {1.05f, 16.50f, 0.006f}.
+    PIDAxis _rollPID {0.85f, 13.50f, 0.006f,  0.0f,     0.0f};
 
     uint8_t _pitchPin;
     uint8_t _rollPin;
     uint8_t _mpuSda;
     uint8_t _mpuScl;
 
-    static constexpr int PULSE_MIN_US = 500;
-    static constexpr int PULSE_MAX_US = 2400;
+    static constexpr uint32_t SERVO_PWM_FREQ_HZ  = 50;
+    static constexpr uint8_t  SERVO_PWM_RES_BITS = 16;     // 0.305us/step على ESP32 الكلاسيكي (14-bit على S3/C3)
+    static constexpr float    PULSE_MIN_US       = 500.0f;
+    static constexpr float    PULSE_MAX_US       = 2400.0f;
 
     int8_t _pitchDir = 1;
     int8_t _rollDir = 1;
 
+    // تنبيه: في اختبار القياس أعطت 88° زاوية منصة -12.35° (الأفق الفعلي كان ~103.4°)،
+    // وأعطت 98° زاوية منصة -1.84° (الأفق الفعلي ~100.4°). تحقق منهما على سطح أفقي تماماً.
     float _pitchCenter = 88.0f;
-    float _pitchMin = 43.0f;
-    float _pitchMax = 133.0f;
-    float _rollCenter = 98.0f;
-    float _rollMin = 53.0f;
-    float _rollMax = 143.0f;
-    float _deadband = 0.9; //0.8f
+    float _pitchMin    = 43.0f;
+    float _pitchMax    = 133.0f;
+    float _rollCenter  = 98.0f;
+    float _rollMin     = 53.0f;
+    float _rollMax     = 143.0f;
+    float _deadband    = 0.25f; // خُفّضت من 0.9f بعد حل مشكلة تكميم 10-bit
 
     float _pitchServoAngle = _pitchCenter;
-    float _rollServoAngle = _rollCenter;
+    float _rollServoAngle  = _rollCenter;
 
-    int _lastPitchPulseUs = -1;
-    int _lastRollPulseUs  = -1;
+    float _lastPitchPulseUs = -1.0f;
+    float _lastRollPulseUs  = -1.0f;
 };

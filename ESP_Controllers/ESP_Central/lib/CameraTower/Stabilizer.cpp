@@ -2,15 +2,18 @@
 #include <math.h>
 
 namespace {
-    // ثوابت الركن والمعايرة والاسترجاع (داخلياً فقط)
+    // ثوابت الركن والمعايرة والاسترجاع والتحكم (داخلياً فقط)
     constexpr float    PARK_RATE_DPS          = 40.0f;   // أقصى سرعة رجوع للمنتصف (درجة/ث)
-    constexpr float    MAX_STAB_SLEW_DPS      = 180.0f;
+    constexpr float    MAX_STAB_SLEW_DPS      = 200.0f;  // ~85% من السرعة المقاسة (236-255 deg/s)
     constexpr float    PARK_TOLERANCE_DEG     = 1.0f;    // مسافة الوصول المعتمدة لـ PARKED
+    constexpr float    D_FILTER_ALPHA         = 0.25f;   // مرشح تمرير منخفض للحد التفاضلي (~9Hz عند 200Hz)
+    constexpr float    PULSE_HYST_US          = 1.5f;    // عتبة مانعة للرعشة (~0.14°) بدلاً من 4us
+    constexpr uint8_t  MPU_DLPF_CFG           = 0x04;    // ~21Hz (تأخير 8.3ms بدلاً من 13.4ms في 0x05)
     constexpr uint16_t CALIB_SAMPLES          = 400;     // ~2 ثانية عند 200Hz
-    constexpr float    CALIB_MAX_STDDEV_DPS   = 1.0f;    // أقصى انحراف معياري مقبول
-    constexpr float    CALIB_MAX_MEAN_DPS     = 20.0f;   // أقصى متوسط مقبول أثناء السكون
+    constexpr float    CALIB_MAX_STDDEV_DPS   = 1.0f;
+    constexpr float    CALIB_MAX_MEAN_DPS     = 20.0f;
     constexpr uint32_t I2C_CLOCK_HZ           = 100000;
-    constexpr uint16_t I2C_TIMEOUT_MS         = 15;      // يمنع تجاوز محاولة الاسترجاع ~60ms
+    constexpr uint16_t I2C_TIMEOUT_MS         = 15;
     constexpr uint32_t RECOVERY_BACKOFF_MS[]  = {250, 1000, 2000, 5000};
     constexpr uint8_t  RECOVERY_BACKOFF_COUNT =
         sizeof(RECOVERY_BACKOFF_MS) / sizeof(RECOVERY_BACKOFF_MS[0]);
@@ -40,7 +43,7 @@ bool Stabilizer::begin(float hz) {
     Wire.setClock(I2C_CLOCK_HZ);
     Wire.setTimeOut(I2C_TIMEOUT_MS);
 
-    // 2. الاتصال بحساس MPU-6050 وضبط المدى (±500 deg/s للجايرو، ±8g للتسارع لكشف السقوط)
+    // 2. الاتصال بحساس MPU-6050 وضبط المدى (±500 deg/s للجايرو، ±8g للتسارع)
     byte status = _mpu.begin(1, 2);
     if (status != 0) {
         recoverI2C();
@@ -50,41 +53,39 @@ bool Stabilizer::begin(float hz) {
         }
     }
 
-    // تفعيل مرشح الترددات المنخفضة الداخلي DLPF (~44Hz) لامتصاص اهتزاز محركات MG996R
+    // تفعيل مرشح DLPF (~21Hz) لتقليل التأخير الزمني مع امتصاص اهتزاز MG996R
     Wire.beginTransmission(MPU_ADDR);
     Wire.write(0x1A);
-    Wire.write(0x05); // DLPF ~10Hz (جرّب 0x04 ~21Hz إذا أردت استجابة أسرع قليلاً)
+    Wire.write(MPU_DLPF_CFG);
     Wire.endTransmission(true);
 
-    // 3. حجز مؤقت PWM واحد فقط (Timer 0 يكفي لمحركي 50Hz ويترك 1..3 لقسم التتبع)
+    // 3. حجز المؤقت 0 لقنوات 16-bit PWM (يبقى Timer 1 محجوزاً لقسم Tracking)
     ESP32PWM::allocateTimer(0);
 
-    if (_pitchServo.attached()) _pitchServo.detach();
-    if (_rollServo.attached())  _rollServo.detach();
+    if (_pitchPwm.attached()) _pitchPwm.detachPin(_pitchPin);
+    if (_rollPwm.attached())  _rollPwm.detachPin(_rollPin);
 
     // تشغيل المحركين بالتسلسل لتقليل تيار البدء اللحظي
-    _lastPitchPulseUs = -1;
-    _lastRollPulseUs  = -1;
+    _lastPitchPulseUs = -1.0f;
+    _lastRollPulseUs  = -1.0f;
 
-    _pitchServo.setPeriodHertz(50);
-    _pitchServo.attach(_pitchPin, PULSE_MIN_US, PULSE_MAX_US);
+    _pitchPwm.attachPin(_pitchPin, SERVO_PWM_FREQ_HZ, SERVO_PWM_RES_BITS);
     _pitchServoAngle = constrain(_pitchCenter, _pitchMin, _pitchMax);
-    writeServoFloat(_pitchServo, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
+    writeServoFloat(_pitchPwm, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
     delay(200);
 
-    _rollServo.setPeriodHertz(50);
-    _rollServo.attach(_rollPin, PULSE_MIN_US, PULSE_MAX_US);
+    _rollPwm.attachPin(_rollPin, SERVO_PWM_FREQ_HZ, SERVO_PWM_RES_BITS);
     _rollServoAngle = constrain(_rollCenter, _rollMin, _rollMax);
-    writeServoFloat(_rollServo, _rollServoAngle, _rollMin, _rollMax, _lastRollPulseUs);
+    writeServoFloat(_rollPwm, _rollServoAngle, _rollMin, _rollMax, _lastRollPulseUs);
     delay(400); // انتظار استقرار القاعدة قبل معايرة الجايروسكوب
 
-    // 4. معايرة الجايروسكوب فقط وحفظ الإزاحات لإعادة تطبيقها بعد أي استرجاع لـ I2C
+    // 4. معايرة الجايروسكوب وحفظ الإزاحات
     _mpu.calcOffsets(true, false);
     _gyroOffsetX = _mpu.getGyroXoffset();
     _gyroOffsetY = _mpu.getGyroYoffset();
     _gyroOffsetZ = _mpu.getGyroZoffset();
 
-    // 5. تهيئة الزوايا الابتدائية من التسارع مباشرة منعاً لأي قفزة عند بدء التشغيل
+    // 5. تهيئة الزوايا الابتدائية من التسارع مباشرة
     _yawAngle = 0.0f;
     seedAnglesFromAccel();
 
@@ -102,7 +103,6 @@ bool Stabilizer::update() {
         return false;
     }
 
-    // 1. جدولة غير معطّلة (Non-Blocking) وفق التردد المحدد
     uint32_t nowUs = micros();
     uint32_t elapsedUs = nowUs - _lastUpdateUs;
     if (elapsedUs < _updateIntervalUs) {
@@ -115,14 +115,12 @@ bool Stabilizer::update() {
         dt = static_cast<float>(_updateIntervalUs) * 1e-6f;
     }
 
-    // 2. تنفيذ حركة الركن التدريجي (تعمل حتى لو كان الحساس مفصولاً)
     if (_state == State::PARKING) {
         stepParking(dt);
     }
 
     uint32_t nowMs = millis();
 
-    // 3. في حال فشل الحساس: محاولة الاسترجاع بالتأخير التصاعدي وتثبيت المحركين
     if (!_mpuHealthy) {
         uint32_t waitMs = RECOVERY_BACKOFF_MS[_recoveryBackoffIdx];
         if (nowMs - _lastRecoveryAttemptMs >= waitMs) {
@@ -143,7 +141,6 @@ bool Stabilizer::update() {
         return false;
     }
 
-    // 4. فحص الاستجابة السريع في كل دورة، وفحص سجل السكون كل 250ms
     bool healthyNow = true;
     if (nowMs - _lastHealthMs >= HEALTH_CHECK_MS) {
         _lastHealthMs = nowMs;
@@ -157,15 +154,12 @@ bool Stabilizer::update() {
         return false;
     }
 
-    // 5. قراءة الحساس وتحديث المرشح وهيكل MPUData (مستمرة في جميع الحالات حتى RELEASED)
     readAndFilterIMU(dt);
 
-    // 6. خطوة المعايرة غير الحاجبة إن كانت قيد التنفيذ
     if (_calibrating) {
         stepCalibration();
     }
 
-    // 7. حلقة التثبيت تعمل فقط في ACTIVE عندما يكون التفعيل مفعّلاً
     if (_state == State::ACTIVE && _enabled) {
         runStabilization(dt);
     }
@@ -220,7 +214,6 @@ void Stabilizer::readAndFilterIMU(float dt) {
     _pitchAngle += _pitchRate * dt;
     _yawAngle   += yawRate    * dt;
 
-    // دمج مقياس التسارع فقط عند غياب الصدمات والتسارع الخطي العنيف
     if (accMag >= 0.85f && accMag <= 1.15f) {
         float accRoll  = atan2f(ay, az) * RAD_TO_DEG;
         float accPitch = atan2f(-ax, sqrtf(ay * ay + az * az)) * RAD_TO_DEG;
@@ -241,7 +234,6 @@ void Stabilizer::readAndFilterIMU(float dt) {
 }
 
 void Stabilizer::runStabilization(float dt) {
-    // حساب حدود خرج PID الدقيقة لكل محور وفق الاتجاه الميكانيكي (Anti-Windup دقيق)
     float pLimA = (_pitchMin - _pitchCenter) * _pitchDir;
     float pLimB = (_pitchMax - _pitchCenter) * _pitchDir;
     float pitchMinOut = (pLimA < pLimB) ? pLimA : pLimB;
@@ -262,8 +254,8 @@ void Stabilizer::runStabilization(float dt) {
     _pitchServoAngle += constrain(targetPitchServo - _pitchServoAngle, -maxStep, maxStep);
     _rollServoAngle  += constrain(targetRollServo  - _rollServoAngle,  -maxStep, maxStep);
 
-    writeServoFloat(_pitchServo, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
-    writeServoFloat(_rollServo,  _rollServoAngle,  _rollMin,  _rollMax,  _lastRollPulseUs);
+    writeServoFloat(_pitchPwm, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
+    writeServoFloat(_rollPwm,  _rollServoAngle,  _rollMin,  _rollMax,  _lastRollPulseUs);
 }
 
 void Stabilizer::stepParking(float dt) {
@@ -294,12 +286,11 @@ void Stabilizer::stepParking(float dt) {
         _state = State::PARKED;
     }
 
-    writeServoFloat(_pitchServo, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
-    writeServoFloat(_rollServo,  _rollServoAngle,  _rollMin,  _rollMax,  _lastRollPulseUs);
+    writeServoFloat(_pitchPwm, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
+    writeServoFloat(_rollPwm,  _rollServoAngle,  _rollMin,  _rollMax,  _lastRollPulseUs);
 }
 
 void Stabilizer::stepCalibration() {
-    // استرجاع قراءة الجيروسكوب الخام قبل طرح الإزاحة السابقة (خوارزمية Welford)
     float rawG[3] = {
         _mpu.getGyroX() + _mpu.getGyroXoffset(),
         _mpu.getGyroY() + _mpu.getGyroYoffset(),
@@ -336,7 +327,6 @@ void Stabilizer::stepCalibration() {
         _mpu.setGyroOffsets(_gyroOffsetX, _gyroOffsetY, _gyroOffsetZ);
         _lastCalibrationOk = true;
     } else {
-        // الإزاحات القديمة تبقى كما هي
         _lastCalibrationOk = false;
     }
 
@@ -361,30 +351,37 @@ float Stabilizer::computePID(PIDAxis &axis,
 
     float pTerm = axis.kp * error;
 
-    axis.integral += axis.ki * error * dt;
-    axis.integral = constrain(axis.integral, minOut, maxOut);
+    // مرشح تمرير منخفض ناعم على سرعة الجيروسكوب بدلاً من القطع الحاد (1.5 deg/s)
+    axis.dFilt = D_FILTER_ALPHA * gyroRate + (1.0f - D_FILTER_ALPHA) * axis.dFilt;
+    float dTerm = -axis.kd * axis.dFilt;
 
-    if (fabsf(gyroRate) < 1.5f) {
-        gyroRate = 0.0f;
+    // منع تشبّع التكامل المشروط (Conditional Anti-Windup)
+    float preOut = pTerm + axis.integral + dTerm;
+    bool satHigh = (preOut >= maxOut) && (error > 0.0f);
+    bool satLow  = (preOut <= minOut) && (error < 0.0f);
+    if (!satHigh && !satLow) {
+        axis.integral = constrain(axis.integral + axis.ki * error * dt, minOut, maxOut);
     }
-    float dTerm = -axis.kd * gyroRate;
 
     float output = pTerm + axis.integral + dTerm;
     return constrain(output, minOut, maxOut);
 }
 
-void Stabilizer::writeServoFloat(Servo &servo, float angleDeg, float minDeg, float maxDeg, int &lastPulseUs) {
+void Stabilizer::writeServoFloat(ESP32PWM &pwm, float angleDeg, float minDeg, float maxDeg, float &lastPulseUs) {
     float clamped = constrain(angleDeg, minDeg, maxDeg);
     clamped = constrain(clamped, 0.0f, 180.0f);
-    int pulseUs = static_cast<int>(
-        lroundf(PULSE_MIN_US + (clamped / 180.0f) * (PULSE_MAX_US - PULSE_MIN_US))
-    );
 
-    if (lastPulseUs >= 0 && abs(pulseUs - lastPulseUs) < 4) {
+    float pulseUs = PULSE_MIN_US + (clamped / 180.0f) * (PULSE_MAX_US - PULSE_MIN_US);
+
+    if (lastPulseUs >= 0.0f && fabsf(pulseUs - lastPulseUs) < PULSE_HYST_US) {
         return;
     }
     lastPulseUs = pulseUs;
-    servo.writeMicroseconds(pulseUs);
+
+    constexpr float    periodUs = 1000000.0f / static_cast<float>(SERVO_PWM_FREQ_HZ);
+    constexpr uint32_t maxDuty  = (1UL << SERVO_PWM_RES_BITS) - 1UL;
+    uint32_t duty = static_cast<uint32_t>(lroundf((pulseUs / periodUs) * static_cast<float>(maxDuty)));
+    pwm.write(duty);
 }
 
 bool Stabilizer::pingMPU() {
@@ -394,7 +391,7 @@ bool Stabilizer::pingMPU() {
 
 bool Stabilizer::checkMPUHealth() {
     Wire.beginTransmission(MPU_ADDR);
-    Wire.write(0x6B); // سجل PWR_MGMT_1
+    Wire.write(0x6B);
     if (Wire.endTransmission(false) != 0) {
         return false;
     }
@@ -402,7 +399,7 @@ bool Stabilizer::checkMPUHealth() {
         return false;
     }
     uint8_t pwrReg = Wire.read();
-    return (pwrReg & 0x40) == 0; // البت 6 = 1 يعني دخول الحساس في وضع السكون
+    return (pwrReg & 0x40) == 0;
 }
 
 void Stabilizer::recoverI2C() {
@@ -410,7 +407,6 @@ void Stabilizer::recoverI2C() {
     pinMode(_mpuSda, INPUT_PULLUP);
     pinMode(_mpuScl, OUTPUT);
 
-    // 9 نبضات ساعة لتحرير خط SDA إذا كان معلّقاً من قِبل الحساس
     for (int i = 0; i < 9; i++) {
         digitalWrite(_mpuScl, LOW);
         delayMicroseconds(5);
@@ -426,7 +422,6 @@ void Stabilizer::recoverI2C() {
 bool Stabilizer::attemptRecovery() {
     recoverI2C();
 
-    // فحص سريع قبل _mpu.begin لتفادي تراكم مهل الانتظار عند انقطاع السلك
     if (!pingMPU()) {
         return false;
     }
@@ -435,15 +430,13 @@ bool Stabilizer::attemptRecovery() {
         return false;
     }
 
-    // إعادة تفعيل مرشح DLPF (~44Hz)
     Wire.beginTransmission(MPU_ADDR);
     Wire.write(0x1A);
-    Wire.write(0x05); // DLPF ~10Hz (جرّب 0x04 ~21Hz إذا أردت استجابة أسرع قليلاً)
+    Wire.write(MPU_DLPF_CFG);
     if (Wire.endTransmission(true) != 0) {
         return false;
     }
 
-    // إعادة تطبيق إزاحات الجيروسكوب المحفوظة (آخر معايرة ناجحة أو معايرة begin)
     _mpu.setGyroOffsets(_gyroOffsetX, _gyroOffsetY, _gyroOffsetZ);
     return true;
 }
@@ -457,7 +450,6 @@ void Stabilizer::handleSensorFailure(uint32_t nowMs) {
         _lastCalibrationOk = false;
     }
 
-    // محاولة استرجاع فورية لمرة واحدة للتعامل مع الضجيج اللحظي
     if (attemptRecovery()) {
         _mpuHealthy = true;
         _recoveryBackoffIdx = 0;
@@ -468,14 +460,13 @@ void Stabilizer::handleSensorFailure(uint32_t nowMs) {
         return;
     }
 
-    // فشل الاسترجاع: بدء التأخير التصاعدي من 250ms وتثبيت المحركين على آخر وضع
     _recoveryBackoffIdx = 0;
     _lastRecoveryAttemptMs = millis();
     _lastUpdateUs = micros();
 }
 
 // ============================================================
-//  دوال التشخيص والمعايرة وإيقاف المحركين (الإضافات الجديدة)
+//  دوال التشخيص والمعايرة وإيقاف المحركين
 // ============================================================
 bool Stabilizer::isHealthy() const {
     return _initialized && _mpuHealthy && _mpuData.isValid;
@@ -527,8 +518,8 @@ bool Stabilizer::release() {
     if (!_initialized || _state != State::PARKED) {
         return false;
     }
-    _pitchServo.detach();
-    _rollServo.detach();
+    _pitchPwm.detachPin(_pitchPin);
+    _rollPwm.detachPin(_rollPin);
     _state = State::RELEASED;
     return true;
 }
@@ -538,7 +529,6 @@ bool Stabilizer::resume() {
         return false;
     }
 
-    // إلغاء أي معايرة جارية دون تعديل الإزاحات المحفوظة
     _calibrating = false;
 
     if (_state == State::ACTIVE) {
@@ -546,18 +536,16 @@ bool Stabilizer::resume() {
     }
 
     if (_state == State::RELEASED) {
-        _lastPitchPulseUs = -1;
-        _lastRollPulseUs  = -1;
+        _lastPitchPulseUs = -1.0f;
+        _lastRollPulseUs  = -1.0f;
 
-        _pitchServo.setPeriodHertz(50);
-        _pitchServo.attach(_pitchPin, PULSE_MIN_US, PULSE_MAX_US);
+        _pitchPwm.attachPin(_pitchPin, SERVO_PWM_FREQ_HZ, SERVO_PWM_RES_BITS);
         _pitchServoAngle = constrain(_pitchCenter, _pitchMin, _pitchMax);
-        writeServoFloat(_pitchServo, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
+        writeServoFloat(_pitchPwm, _pitchServoAngle, _pitchMin, _pitchMax, _lastPitchPulseUs);
 
-        _rollServo.setPeriodHertz(50);
-        _rollServo.attach(_rollPin, PULSE_MIN_US, PULSE_MAX_US);
+        _rollPwm.attachPin(_rollPin, SERVO_PWM_FREQ_HZ, SERVO_PWM_RES_BITS);
         _rollServoAngle = constrain(_rollCenter, _rollMin, _rollMax);
-        writeServoFloat(_rollServo, _rollServoAngle, _rollMin, _rollMax, _lastRollPulseUs);
+        writeServoFloat(_rollPwm, _rollServoAngle, _rollMin, _rollMax, _lastRollPulseUs);
 
         resetIntegrals();
         _enabled = true;
@@ -565,9 +553,10 @@ bool Stabilizer::resume() {
         return true;
     }
 
-    // من PARKING أو PARKED: انتقال سلس من زاويتي المحركين الحاليتين بدون قفزة
     _pitchPID.integral = (_pitchServoAngle - _pitchCenter) * _pitchDir;
     _rollPID.integral  = (_rollServoAngle  - _rollCenter)  * _rollDir;
+    _pitchPID.dFilt = 0.0f;
+    _rollPID.dFilt  = 0.0f;
     _enabled = true;
     _state = State::ACTIVE;
     return true;
@@ -642,9 +631,10 @@ void Stabilizer::setEnable(bool enable) {
         return;
     }
     if (enable && !_enabled && _initialized) {
-        // انتقال سلس (Bumpless Transfer) بدءاً من موضع المحركين الحالي
         _pitchPID.integral = (_pitchServoAngle - _pitchCenter) * _pitchDir;
         _rollPID.integral  = (_rollServoAngle  - _rollCenter)  * _rollDir;
+        _pitchPID.dFilt = 0.0f;
+        _rollPID.dFilt  = 0.0f;
     } else if (!enable) {
         resetIntegrals();
     }
@@ -654,11 +644,11 @@ void Stabilizer::setEnable(bool enable) {
 void Stabilizer::resetIntegrals() {
     _pitchPID.integral = 0.0f;
     _rollPID.integral  = 0.0f;
+    _pitchPID.dFilt    = 0.0f;
+    _rollPID.dFilt     = 0.0f;
 }
 
-
 void Stabilizer::printConfig(Print &out) {
-    // قراءة سجل DLPF من الحساس نفسه (0x1A)
     uint8_t dlpf = 0xFF;
     Wire.beginTransmission(MPU_ADDR);
     Wire.write(0x1A);
@@ -669,7 +659,9 @@ void Stabilizer::printConfig(Print &out) {
 
     out.println("===== Stabilizer config =====");
     out.printf("loop rate   : %.1f Hz\n", 1000000.0f / _updateIntervalUs);
+    out.printf("PWM         : %lu Hz @ %u-bit\n", SERVO_PWM_FREQ_HZ, SERVO_PWM_RES_BITS);
     out.printf("DLPF_CFG    : 0x%02X\n", dlpf);
+    out.printf("centers     : pitch=%.1f deg, roll=%.1f deg\n", _pitchCenter, _rollCenter);
     out.printf("pitch PID   : Kp=%.3f Ki=%.2f Kd=%.4f\n", _pitchPID.kp, _pitchPID.ki, _pitchPID.kd);
     out.printf("roll  PID   : Kp=%.3f Ki=%.2f Kd=%.4f\n", _rollPID.kp, _rollPID.ki, _rollPID.kd);
     out.printf("deadband    : %.2f deg\n", _deadband);
@@ -677,6 +669,7 @@ void Stabilizer::printConfig(Print &out) {
     out.printf("alpha       : %.3f\n", _alpha);
     out.println("=============================");
 }
+
 // ============================================================
 //  دوال القراءة (Getters)
 // ============================================================
