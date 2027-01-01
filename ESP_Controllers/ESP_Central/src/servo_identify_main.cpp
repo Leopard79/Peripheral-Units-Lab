@@ -28,7 +28,7 @@ constexpr float LOOP_HZ      = 200.0f;
 // القيم المحسوبة من تحليل النظام (مع 16-bit PWM و DLPF 0x04)
 constexpr float INIT_P_KP = 0.60f, INIT_P_KI = 12.50f, INIT_P_KD = 0.008f;
 constexpr float INIT_R_KP = 0.85f, INIT_R_KI = 13.50f, INIT_R_KD = 0.006f;
-constexpr float INIT_DB   = 0.25f;
+constexpr float INIT_DB   = 0.35f;
 
 Stabilizer stab(PITCH_PIN, ROLL_PIN, I2C_SDA, I2C_SCL);
 
