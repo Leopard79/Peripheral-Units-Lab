@@ -182,7 +182,7 @@ private:
     float _rollCenter  = 98.0f;
     float _rollMin     = 53.0f;
     float _rollMax     = 143.0f;
-    float _deadband    = 0.25f; // خُفّضت من 0.9f بعد حل مشكلة تكميم 10-bit
+    float _deadband    = 0.35f; // خُفّضت من 0.9f بعد حل مشكلة تكميم 10-bit
 
     float _pitchServoAngle = _pitchCenter;
     float _rollServoAngle  = _rollCenter;
