@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>شرح رسمة السلايد 3 — الدوائر الثلاث للحماية (Falcon Eye)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c2e;
+    --border: #25344f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --radar: #64748b;
+    --cyan: #06b6d4;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Cairo", "Tajawal", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 50px;
+    line-height: 1.65;
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  .header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--cyan);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+  }
+
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #fff;
+  }
+
+  .header p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .slide-preview {
+    background: linear-gradient(160deg, #0e172a 0%, #090f1d 100%);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    margin-bottom: 20px;
+  }
+
+  .slide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .slide-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .slide-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .quote-bar {
+    margin-top: 12px;
+    background: rgba(6, 182, 212, 0.1);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    font-size: 14.5px;
+    color: #e0f2fe;
+    font-weight: 700;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .g-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+  }
+
+  .g-card.c1 { border-top: 3px solid #94a3b8; }
+  .g-card.c2 { border-top: 3px solid var(--cyan); }
+  .g-card.c3 { border-top: 3px solid var(--amber); }
+
+  .g-card h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: #fff;
+  }
+
+  .g-card ul {
+    margin: 0;
+    padding: 0 18px 0 0;
+    font-size: 13.8px;
+    color: #cbd5e1;
+  }
+
+  .g-card li { margin-bottom: 5px; }
+
+  .tip-box {
+    margin-top: 16px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+    color: #d1fae5;
+  }
+
+  .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>توضيح تصميم رسمة السلايد (3): منظومة الحماية ثلاثية الدوائر</h1>
+    <p>هذه الرسمة تشرح للجنة بلمحة واحدة أن <strong>«عين الصقر»</strong> ليست كاميرا وحيدة معزولة، بل هي <strong>الطبقة البصرية الأساسية</strong> ضمن 3 دوائر حماية متداخلة حول الجندي.</p>
+  </div>
+
+  <!-- MOCKUP OF SLIDE 3 -->
+  <div class="slide-preview">
+    <div class="slide-top">
+      <div class="slide-title">الرؤية المعمارية: منظومة الدفاع متعدد الطبقات (Multi-Layer Defense)</div>
+      <div class="slide-badge">SLIDE 03 • PREVIEW</div>
+    </div>
+
+    <svg viewBox="0 0 960 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="دوائر الحماية الثلاث لمشروع عين الصقر">
+      <defs>
+        <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+          <stop offset="65%" stop-color="#06b6d4" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.22"/>
+        </radialGradient>
+        <radialGradient id="glowAmber" cx="50%" cy="50%" r="50%">
+          <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.22"/>
+        </radialGradient>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 1 L10 5 L0 9z" fill="#ef4444"/>
+        </marker>
+      </defs>
+
+      <!-- Subtle radar crosshairs centered at (480, 260) -->
+      <line x1="230" y1="260" x2="730" y2="260" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="480" y1="15" x2="480" y2="500" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+
+      <!-- CIRCLE 1 (LARGEST): RADAR / RF / ACOUSTIC -->
+      <circle cx="480" cy="260" r="228" fill="#1e293b" fill-opacity="0.22" stroke="#64748b" stroke-width="2.2" stroke-dasharray="8 6"/>
+      <text x="480" y="56" text-anchor="middle" fill="#cbd5e1" font-size="13.5" font-weight="800">الدائرة 1 (الأكبر) — الإنذار بعيد المدى (الرادار / RF)</text>
+
+      <!-- CIRCLE 2 (MIDDLE - HIGHLIGHTED): OUR PROJECT FALCON EYE -->
+      <circle cx="480" cy="260" r="158" fill="url(#glowCyan)" stroke="#06b6d4" stroke-width="4"/>
+      <text x="480" y="128" text-anchor="middle" fill="#22d3ee" font-size="14.5" font-weight="800">★ الدائرة 2 — مشروعنا «عين الصقر» (Falcon Eye)</text>
+
+      <!-- CIRCLE 3 (SMALLEST): THERMAL IR / CLOSE-RANGE -->
+      <circle cx="480" cy="260" r="90" fill="url(#glowAmber)" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6 4"/>
+      <text x="480" y="196" text-anchor="middle" fill="#fcd34d" font-size="12.5" font-weight="800">الدائرة 3 — الحراري (IR)</text>
+
+      <!-- CENTER CORE: SOLDIER -->
+      <circle cx="480" cy="260" r="34" fill="#064e3b" stroke="#10b981" stroke-width="2.5"/>
+      <text x="480" y="256" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">الجندي</text>
+      <text x="480" y="273" text-anchor="middle" fill="#6ee7b7" font-size="10.5">(الخوذة)</text>
+
+      <!-- INCOMING FPV DRONE + TRAJECTORY ARROW -->
+      <g transform="translate(690, 62)">
+        <rect x="-46" y="-16" width="92" height="30" rx="15" fill="#450a0a" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="0" y="4" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">درون FPV ✈</text>
+      </g>
+      <line x1="652" y1="84" x2="516" y2="224" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrRed)"/>
+
+      <!-- ==================== RIGHT CALLOUTS (Details) ==================== -->
+      <!-- Callout 1: Radar (Top Right) -->
+      <line x1="680" y1="150" x2="740" y2="150" stroke="#64748b" stroke-width="1.6"/>
+      <circle cx="680" cy="150" r="4" fill="#94a3b8"/>
+      <rect x="740" y="106" width="208" height="92" rx="10" fill="#131c2e" stroke="#64748b" stroke-width="1.6"/>
+      <text x="844" y="129" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="800">1. الدائرة الكبرى (خارج الخوذة)</text>
+      <text x="844" y="150" text-anchor="middle" fill="#94a3b8" font-size="11.5">• رادار خفيف للمسافات البعيدة</text>
+      <text x="844" y="168" text-anchor="middle" fill="#94a3b8" font-size="11.5">• كاشف ترددات RF وميكروفونات</text>
+      <text x="844" y="186" text-anchor="middle" fill="#cbd5e1" font-size="11">الدور: تنبيه مبدئي بالزاوية التقريبية</text>
+
+      <!-- Callout 3: Thermal/Close (Bottom Right) -->
+      <line x1="560" y1="305" x2="740" y2="372" stroke="#f59e0b" stroke-width="1.6"/>
+      <circle cx="560" cy="305" r="4" fill="#f59e0b"/>
+      <rect x="740" y="325" width="208" height="102" rx="10" fill="#1f1a12" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="844" y="348" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="800">3. الدائرة الصغرى (حماية لصيقة)</text>
+      <text x="844" y="369" text-anchor="middle" fill="#fde68a" font-size="11.5">• كاميرا حرارية (IR) لليل والضباب</text>
+      <text x="844" y="387" text-anchor="middle" fill="#fde68a" font-size="11.5">• حساسات قرب / بوصلة + GPS</text>
+      <text x="844" y="406" text-anchor="middle" fill="#cbd5e1" font-size="11">الدور: تغطية الظلام والمسافة الحرجة</text>
+
+      <!-- ==================== LEFT CALLOUT (OUR PROJECT - MAIN FOCUS) ==================== -->
+      <line x1="322" y1="260" x2="232" y2="260" stroke="#06b6d4" stroke-width="2.6"/>
+      <circle cx="322" cy="260" r="5.5" fill="#06b6d4"/>
+      <rect x="12" y="168" width="220" height="184" rx="12" fill="#0b2236" stroke="#06b6d4" stroke-width="2.6"/>
+      <rect x="46" y="156" width="152" height="22" rx="11" fill="#06b6d4"/>
+      <text x="122" y="171" text-anchor="middle" fill="#06202a" font-size="11.5" font-weight="800">★ نطاق تنفيذنا الحالي ★</text>
+
+      <text x="122" y="200" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2. عين الصقر (Falcon Eye)</text>
+      <text x="122" y="224" text-anchor="middle" fill="#e0f2fe" font-size="12">• مسح بصري 360° وتأكيد بـ YOLO</text>
+      <text x="122" y="246" text-anchor="middle" fill="#e0f2fe" font-size="12">• تصفية الإنذارات الكاذبة (طيور..)</text>
+      <text x="122" y="268" text-anchor="middle" fill="#e0f2fe" font-size="12">• تتبع دقيق (Kalman + PD + FF)</text>
+      <text x="122" y="290" text-anchor="middle" fill="#e0f2fe" font-size="12">• تحديد اتجاه الساعة + إنذار صوتي</text>
+      <text x="122" y="312" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">• تعميم مشفّر للفرقة (ESP-NOW)</text>
+      <text x="122" y="336" text-anchor="middle" fill="#67e8f9" font-size="11">تعمل مستقلةً أو بتوجيه من الرادار</text>
+
+      <!-- Bottom Legend for Borders -->
+      <rect x="305" y="472" width="350" height="28" rx="8" fill="#131c2e" stroke="#25344f" stroke-width="1"/>
+      <line x1="635" y1="486" x2="608" y2="486" stroke="#06b6d4" stroke-width="3"/>
+      <text x="600" y="490" text-anchor="end" fill="#67e8f9" font-size="11" font-weight="700">خط متصل = منفّذ حالياً</text>
+      <line x1="468" y1="486" x2="440" y2="486" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="432" y="490" text-anchor="end" fill="#cbd5e1" font-size="11">خط متقطع = تكامل مستقبلي</text>
+    </svg>
+
+    <div class="quote-bar">
+      «الرادار يسمع الخطر من بعيد — وعين الصقر تراه وتؤكّده وتتتبّعه — والحراري يغطي الظلام والمسافة الحرجة.»
+    </div>
+  </div>
+
+  <!-- SIMPLE INSTRUCTIONS FOR THE FRIEND -->
+  <div class="guide-grid">
+    <div class="g-card c1">
+      <h3>1. الدائرة الكبرى (الرادار وRF)</h3>
+      <ul>
+        <li>اجعل خطها <strong>متقطعاً (Dashed)</strong> ولونها رمادياً/أزرق باهتاً.</li>
+        <li>وظيفتها إخبار اللجنة: نعلم أن الكاميرا لا ترى من 2 كم، فهذه مهمة الرادار والميكروفونات.</li>
+      </ul>
+    </div>
+    <div class="g-card c2">
+      <h3>2. الدائرة الوسطى (مشروعنا — الأهم!)</h3>
+      <ul>
+        <li>اجعلها <strong>الأكثر سطوعاً وبخط متصل سميك</strong> (لون سماوي <span class="ltr">#06B6D4</span>).</li>
+        <li>ضع عليها شارة واضحة: <strong>«نطاق تنفيذنا الحالي»</strong> لتميّزها عين المحكّم فوراً.</li>
+      </ul>
+    </div>
+    <div class="g-card c3">
+      <h3>3. الدائرة الصغرى (الحراري وغيره)</h3>
+      <ul>
+        <li>اجعل خطها <strong>متقطعاً بلون برتقالي/أصفر</strong> (<span class="ltr">#F59E0B</span>) حول الجندي في المركز.</li>
+        <li>تشمل الكاميرا الحرارية (IR) للرؤية الليلية والضباب، وحساسات القرب والبوصلة/<span class="ltr">GPS</span>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <strong>💡 خدعة حركة (Animation) سريعة في PowerPoint / Canva:</strong>
+    لا تُظهر الدوائر الثلاث دفعةً واحدة! أظهر أولاً <strong>الجندي + الدائرة الكبرى (الرادار)</strong>، ثم مع النقرة الثانية تضيء <strong>الدائرة الوسطى (عين الصقر)</strong>، ثم مع النقرة الثالثة تظهر <strong>الدائرة الصغرى (الحراري)</strong> وأخيراً سهم درون الـ FPV. هذا يجعل الشرح واضحاً جداً للجنة خلال 45 ثانية فقط.
+  </div>
+
+</div>
+</body>
+</html>
